@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordee - Accueil</title>
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body>
+    <header>
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Wordee">
+        <nav>
+            <a href="#">Progression</a>
+            <a href="#">Accompagner mon enfant</a>
+            <div class="toggle">
+                <img src="{{ url_for('static', filename='img/parent.png') }}" alt="Parent" style="height: 40px; margin-right: 5px;">
+                <label class="switch">
+                    <input type="checkbox" onclick="toggleMode()">
+                    <span class="slider round"></span>
+                </label>
+                <img src="{{ url_for('static', filename='img/enfant.png') }}" alt="Enfant" style="height: 40px; margin-left: 5px;">
+            </div>
+        </nav>
+        <button class="btn">Se connecter</button>
+    </header>
+
+    <main>
+        <h1>Un outil pensé pour les parents et les enfants : apprenez à l'utiliser</h1>
+        <div class="video-container">
+            <div class="video-placeholder"></div>
+        </div>
+
+        <section>
+            <h2>Wordee accompagne les enfants dans une découverte ludique et immersive de l'anglais</h2>
+            <p>Résumé du projet</p>
+        </section>
+
+        <section>
+            <h2>Qui sommes-nous ?</h2>
+            <p>Notre présentation</p>
+        </section>
+
+        <section>
+            <h2>Apprendre en deux langues : les bienfaits du code-switching</h2>
+            <p>C'est quoi le code-switching</p>
+        </section>
+    </main>
+
+    <footer>
+        <p><a href="#">Réseaux sociaux</a> - <a href="#">Contacts</a></p>
+    </footer>
+
+    <script>
+        function toggleMode() {
+            console.log("Mode changé !");
+            // Ajoute ici la logique pour changer entre mode parent/enfant si nécessaire
+        }
+    </script>
+</body>
+</html>
