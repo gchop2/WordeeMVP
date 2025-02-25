@@ -1,60 +1,451 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wordee - Accueil</title>
-    <link rel="stylesheet" href="static/css/styles.css">
+  <meta charset="UTF-8">
+  <title>Wordee - Accueil</title>
+  <!-- Indispensable pour le responsive sur mobile -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Lien vers le fichier CSS externe -->
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="preload" as="video" href="/static/img/icon_accueil/neige2.mp4" type="video/mp4">
 </head>
 <body>
-    <header>
-        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Wordee">
-        <nav>
-            <a href="#">Progression</a>
-            <a href="#">Accompagner mon enfant</a>
-            <div class="toggle">
-                <img src="{{ url_for('static', filename='img/parent.png') }}" alt="Parent" style="height: 40px; margin-right: 5px;">
-                <label class="switch">
-                    <input type="checkbox" onclick="toggleMode()">
-                    <span class="slider round"></span>
-                </label>
-                <img src="{{ url_for('static', filename='img/enfant.png') }}" alt="Enfant" style="height: 40px; margin-left: 5px;">
-            </div>
-        </nav>
-        <button class="btn">Se connecter</button>
-    </header>
+  <!-- Barre de navigation -->
+  <header class="navbar">
+    <div class="navbar-left">
+      <a href="#" class="logo-link">
+        <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+        <span class="brand-name">Wordee</span>
+      </a>
+    </div>
+    <div class="navbar-center">
+      <nav class="nav-menu">
+        <ul>
+          <li><a href="#navbar" class="active">Accueil</a></li>
+          <li><a href="/explorer">Explorer Wordee</a></li>
+          <li><a href="#tarifs">Nos offres</a></li>
+          <!-- Lien modifié ici : "Contact" remplacé par "A propos" avec un id différent -->
+          <li><a href="#a-propos-page">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="navbar-right">
+      <!-- Le lien "Se connecter" ouvre la modale de connexion -->
+      <a href="javascript:void(0)" class="btn-connexion" id="openLoginModal">Se connecter</a>
+    </div>
+  </header>
 
-    <main>
-        <h1>Un outil pensé pour les parents et les enfants : apprenez à l'utiliser</h1>
-        <div class="video-container">
-            <div class="video-placeholder"></div>
+  <!-- Contenu principal -->
+  <main class="content">
+    
+    <section class="intro">
+      <video autoplay muted loop class="intro-video">
+        <source src="/static/img/icon_accueil/neige2.mp4" type="video/mp4">
+      </video>
+      
+      <!-- Conteneur du contenu -->
+      <div class="intro-container" style="position: relative; z-index: 2; text-align: center; padding: 150px 20px 80px;">
+        <h1 class="intro-title">
+          Wordee : Apprendre à lire<br>et à parler anglais en s'amusant !
+        </h1>
+        <div style="margin-top: 20px;">
+          <a href="#" class="btn-cta" style="margin: 0 auto; display: inline-block;">Découvrir</a>
         </div>
+      </div>
+    </section>
 
-        <section>
-            <h2>Wordee accompagne les enfants dans une découverte ludique et immersive de l'anglais</h2>
-            <p>Résumé du projet</p>
+        <!-- Section Hero (même style que la section "À propos", mais inversé) -->
+        <section class="hero" id="accueil">
+          <div class="container hero-container">
+            <!-- Image à gauche -->
+            <div class="mission-image-container">
+              <img src="/static/img/icon_accueil/gabybackground.png" alt="Illustration" class="mission-image">
+            </div>
+        
+            <!-- Texte à droite -->
+            <div class="mission-content">
+              <h2 class="mission-subtitle">Votre aventure commence ici</h2>
+              <h3 class="mission-heading">Apprendre l’anglais n’a jamais été aussi fun</h3>
+              <p>
+                Avec Wordee, découvrez une méthode immersive et ludique pour progresser en anglais. 
+                Chaque leçon est conçue pour être interactive et motivante.
+              </p>
+            </div>
+          </div>
         </section>
 
-        <section>
-            <h2>Qui sommes-nous ?</h2>
-            <p>Notre présentation</p>
-        </section>
+     <!-- Section Univers Wordee -->
+     <section class="wordee-universe" id="services">
+      <div class="container">
+        <!-- Titre principal -->
+        <h2 class="universe-title">L’univers Wordee</h2>
+        <p class="universe-subtitle">Découvrez les multiples facettes de notre approche</p>
+        
+        <!-- Grille des items -->
+        <div class="universe-items">
+          <!-- 1) Histoires progressives -->
+          <div class="universe-item">
+            <img src="/static/img/icon_accueil/histoires.png" alt="Icône Histoires progressives" class="universe-icon">
+            <h3>Histoires progressives</h3>
+            <p class="universe-desc">
+              → Les enfants découvrent des histoires adaptées à leur niveau, avec un contenu qui évolue progressivement pour renforcer leur apprentissage.
+            </p>
+          </div>
+    
+          <!-- 2) Activités ludiques et éducatives -->
+          <div class="universe-item">
+            <img src="/static/img/icon_accueil/activites.png" alt="Icône Activités ludiques et éducatives" class="universe-icon">
+            <h3>Activités ludiques et éducatives</h3>
+            <p class="universe-desc">
+              → Des jeux interactifs et des exercices amusants permettent d'apprendre l'anglais de manière engageante et efficace.
+            </p>
+          </div>
+    
+          <!-- 3) Suivi et accompagnement -->
+          <div class="universe-item">
+            <img src="/static/img/icon_accueil/suivi.png" alt="Icône Suivi et accompagnement" class="universe-icon">
+            <h3>Suivi et accompagnement</h3>
+            <p class="universe-desc">
+              → Les parents et les enseignants peuvent suivre les progrès des enfants grâce à des rapports détaillés et des recommandations personnalisées.
+            </p>
+          </div>
+    
+          <!-- 4) Personnalisation de l’expérience -->
+          <div class="universe-item">
+            <img src="/static/img/icon_accueil/personnalisation.png" alt="Icône Personnalisation de l’expérience" class="universe-icon">
+            <h3>Personnalisation de l’expérience</h3>
+            <p class="universe-desc">
+              → Chaque enfant bénéficie d’un parcours sur mesure, adapté à son niveau et à son rythme d’apprentissage.
+            </p>
+          </div>
+    
+          <!-- 5) Système de progression -->
+          <div class="universe-item">
+            <img src="/static/img/icon_accueil/xp.png" alt="Icône Système de progression" class="universe-icon">
+            <h3>Système de progression</h3>
+            <p class="universe-desc">
+              → Un système de niveaux et de récompenses motive les enfants à progresser et à débloquer de nouveaux contenus au fil de leur apprentissage.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <section>
-            <h2>Apprendre en deux langues : les bienfaits du code-switching</h2>
-            <p>C'est quoi le code-switching</p>
-        </section>
-    </main>
+    <!-- Section Nos Histoires -->
+    <section class="services" id="tarifs">
+      <div class="container">
+        <h2 class="section-title">Nos Histoires</h2>
+        <div class="slider-container">
+          <div class="service-slider" id="serviceSlider">
+            <!-- Colonne 1 -->
+            <div class="column">
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/zoo.webp" alt="Panique au zoo">
+                    <h3>Panique au zoo : Qui a ouvert la cage du rhinocéros</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Un rhinocéros en liberté ? Tim, Gaby et Noisette mènent l’enquête au zoo… et Noisette n’est pas innocente dans l’histoire !</p>
+                  </div>
+                </div>
+              </div>
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/bresil.webp" alt="Rio en fete">
+                    <h3>Rio en fête</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Tim et Gaby découvrent les préparatifs du Carnaval de Rio et apprennent une danse brésilienne. Mais réussiront-ils à suivre le rythme avant le grand défilé ? </p>
+                  </div>
+                </div>
+              </div>
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/labo.webp" alt="Dans l'atelier">
+                    <h3>Dans l'atelier de Thomas Edison</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Tim et Gaby découvrent le laboratoire d’Edison, mais Noisette touche à tout… et risque bien d’inventer la catastrophe du siècle !
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-    <footer>
-        <p><a href="#">Réseaux sociaux</a> - <a href="#">Contacts</a></p>
-    </footer>
+            <!-- Colonne 2 -->
+            <div class="column">
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/roisoleil.webp" alt="Roi soleil">
+                    <h3>Noisette et la perruque du Roi Soleil</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Noisette vole la perruque de Louis XIV et sème la pagaille à la cour ! Tim et Gaby réussiront-ils à éviter le scandale royal ?
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/microbes.webp" alt="Microbes">
+                    <h3>Alerte aux microbes !</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Réduits à la taille d’un microbe par accident, Tim, Gaby et Noisette plongent dans le corps humain ! Ils devront traverser ce monde minuscule et éviter les bactéries pour retrouver leur taille normale.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/montagne.webp" alt="Montagne">
+                    <h3>La Grande Course des Sommets</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Tim et Gaby affrontent une épreuve en pleine montagne. Mais entre sentiers raides et météo capricieuse, c’est Noisette qui pourrait bien les mener à la victoire… ou à la catastrophe !</p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-    <script>
-        function toggleMode() {
-            console.log("Mode changé !");
-            // Ajoute ici la logique pour changer entre mode parent/enfant si nécessaire
-        }
-    </script>
+            <!-- Colonne 3 -->
+            <div class="column">
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/horloge.webp" alt="horloge">
+                    <h3>L'île des jours qui se répètent</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Sur cette île, tout est toujours pareil : le même ciel, les mêmes vagues, les mêmes phrases… Tim et Gaby vont vite s’ennuyer, mais comment briser cette étrange boucle ?
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/parfums.webp" alt="parfums">
+                    <h3>Au coeur des parfums de Grasse</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Tim et Gaby découvrent l’art du parfum. Entre fleurs rares et senteurs mystérieuses, ils vont devoir créer la fragrance parfaite… sans se tromper de mélange !</p>
+                  </div>
+                </div>
+              </div>
+              <div class="service-card">
+                <div class="card-inner">
+                  <div class="card-front">
+                    <img src="/static/img/meduse.webp" alt="jardins sous-marins">
+                    <h3>La magie des jardins sous-marins</h3>
+                  </div>
+                  <div class="card-back">
+                    <p>Tim et Gaby plongent dans un récif magique où les coraux semblent perdre leurs couleurs. Pour sauver ce jardin sous-marin, ils devront comprendre ce qui le rend si spécial.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section A propos -->
+    <section class="mission">
+      <div class="container">
+        <!-- Bloc texte à gauche -->
+        <div class="mission-content">
+          <!-- Petit titre en majuscules -->
+          <h2 class="mission-subtitle">Nos objectifs</h2>
+          
+          <!-- Titre principal plus grand -->
+          <h3 class="mission-heading">
+            Développer l'imagination et l'apprentissage
+          </h3>
+          
+          <!-- Paragraphe -->
+          <p>
+            Chez <span class="highlight">Wordee</span>, nous croyons en l'importance 
+            de l'accompagnement personnalisé pour chaque enfant. Notre mission est 
+            de fournir des <span class="highlight">outils</span>, des 
+            <span class="highlight">conseils</span> et des <span class="highlight">ressources</span> 
+            pour aider les parents à créer un environnement d'apprentissage stimulant 
+            et épanouissant.
+          </p>
+          
+          <!-- Bouton d'action -->
+          <a href="#" class="btn-cta">Commencer l’aventure</a>
+        </div>
+    
+        <!-- Bloc image à droite -->
+        <div class="mission-image-container">
+          <img src="/static/img/loutre.png" alt="Loutre" class="mission-image">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <!-- Section Newsletter -->
+      <div class="footer-newsletter">
+        <h2>Inscrivez-vous à notre newsletter</h2>
+        <p>Recevez les dernières nouvelles et mises à jour de Wordee.</p>
+        <form>
+          <input type="email" placeholder="Votre email" aria-label="Email">
+          <button type="submit">S'abonner</button>
+        </form>
+      </div>
+
+      <!-- Sections de liens -->
+      <div class="footer-sections">
+        <div class="footer-column">
+          <h3>Wordee</h3>
+          <ul>
+            <li><a href="#accueil">Accueil</a></li>
+            <li><a href="/explorer">Explorer Wordee</a></li>
+            <li><a href="#tarifs">Offres</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#mentions">Mentions légales</a></li>
+            <li><a href="#conditions">Conditions d'utilisations</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Abonnement</h3>
+          <ul>
+            <li><a href="#comparaison">Comparaison</a></li>
+            <li><a href="#tarif">Tarif</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Suivez-nous</h3>
+          <ul>
+            <li><a href="#instagram">Instagram</a></li>
+            <li><a href="#tiktok">Tiktok</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bas de page -->
+      <div class="footer-bottom">
+        <p>&copy; 2025 Wordee. Tous droits réservés.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modale de Connexion -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeLoginModal">&times;</span>
+      <h2>Se connecter</h2>
+      <form action="/login" method="post">
+        <label for="login_username">Nom d'utilisateur</label>
+        <input type="text" id="login_username" name="login_username" required>
+        <label for="login_password">Mot de passe</label>
+        <input type="password" id="login_password" name="login_password" required>
+        <button type="submit" class="btn-primary">Connexion</button>
+      </form>
+      <p>Pas encore inscrit ? <a href="#" id="openSignupLink">S'inscrire</a></p>
+    </div>
+  </div>
+
+  <!-- Modale d'Inscription -->
+  <div id="signupModal" class="modal">
+    <div class="modal-content">
+      <!-- Bouton fermeture sous forme d'une flèche dans le coin haut droit -->
+      <span class="close" id="closeSignupModal">&#8592;</span>
+      <h2>S'inscrire</h2>
+      <form action="/signup" method="post">
+        <label for="signup_nom">Nom</label>
+        <input type="text" id="signup_nom" name="signup_nom" required>
+        <label for="signup_prenom">Prénom</label>
+        <input type="text" id="signup_prenom" name="signup_prenom" required>
+        <label for="signup_age">Âge</label>
+        <input type="number" id="signup_age" name="signup_age" required>
+        <label for="signup_username">Nom d'utilisateur</label>
+        <input type="text" id="signup_username" name="signup_username" required>
+        <label for="signup_email">Email</label>
+        <input type="email" id="signup_email" name="signup_email" required>
+        <label for="signup_password">Mot de passe</label>
+        <input type="password" id="signup_password" name="signup_password" required>
+        <label for="signup_confirm_password">Confirmer le mot de passe</label>
+        <input type="password" id="signup_confirm_password" name="signup_confirm_password" required>
+        <button type="submit" class="btn-primary">S'inscrire</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Script pour gérer les modales et le slider -->
+  <script>
+    // Gestion des modales
+    const openLoginBtn = document.getElementById('openLoginModal');
+    const loginModal = document.getElementById('loginModal');
+    const closeLoginBtn = document.getElementById('closeLoginModal');
+    const openSignupLink = document.getElementById('openSignupLink');
+    const signupModal = document.getElementById('signupModal');
+    const closeSignupBtn = document.getElementById('closeSignupModal');
+
+    openLoginBtn.addEventListener('click', () => {
+      loginModal.style.display = 'block';
+    });
+    closeLoginBtn.addEventListener('click', () => {
+      loginModal.style.display = 'none';
+    });
+    openSignupLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      loginModal.style.display = 'none';
+      signupModal.style.display = 'block';
+    });
+    closeSignupBtn.addEventListener('click', () => {
+      signupModal.style.display = 'none';
+      loginModal.style.display = 'block';
+    });
+    window.addEventListener('click', (event) => {
+      if (event.target === loginModal) {
+        loginModal.style.display = 'none';
+      }
+      if (event.target === signupModal) {
+        signupModal.style.display = 'none';
+      }
+    });
+
+    // Gestion du slider de cartes (si applicable)
+    const leftArrow = document.getElementById('leftArrow');
+    const rightArrow = document.getElementById('rightArrow');
+    const serviceSlider = document.getElementById('serviceSlider');
+
+    if (leftArrow && rightArrow && serviceSlider) {
+      leftArrow.addEventListener('click', () => {
+        serviceSlider.scrollBy({
+          left: -300,
+          behavior: 'smooth'
+        });
+      });
+      rightArrow.addEventListener('click', () => {
+        serviceSlider.scrollBy({
+          left: 300,
+          behavior: 'smooth'
+        });
+      });
+    }
+  </script>
+
+  
+  <!-- Ajout des flèches pour le slider -->
+  <script>
+    
+  </script>
 </body>
 </html>

@@ -1,163 +1,779 @@
+html, body {
+  height: 100%;
+  background: #ffffff;
+  font-family: 'Lexendeca', sans-serif;
+  color: #333;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+* {
+  box-sizing: inherit;
+}
+
+/* Import des polices personnalisées */
+@font-face {
+  font-family: 'CopyDuck';
+  src: url('/static/fonts/CopyDuck.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Lexendeca';
+  src: url('/static/fonts/Lexendeca.ttf') format('truetype');
+}
+
+/* Définir le body en conteneur flex en colonne et utiliser la police Lexendeca */
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #f8f8f8;
-    color: #333;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Lexendeca', sans-serif;
+  color: #333;
+  background: #f7f9fc;  /* Fond très clair pour une ambiance moderne */
 }
 
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #d5c2aa;
-    padding: 20px 30px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+/* La partie principale qui regroupe le contenu prendra l'espace restant */
+.content {
+  flex: 1;
 }
 
-header img {
-    height: 60px;
+/* --- NAVIGATION --- */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* On enlève le background ici pour le gérer dans le pseudo-élément */
+  padding: 40px 40px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  position: relative;
+  width: 100%;
+  top: 0;
+  z-index: 1000;
+  transition: background-color 0.3s ease;
 }
 
-nav {
-    display: flex;
-    justify-content: space-evenly;
-    align-items: center;
+.navbar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #e8e6e6;
+  background-size: cover;
+  /*filter: blur(1px); /* Ajustez la valeur pour obtenir l'effet souhaité */
+  z-index: -1; /* Place l'image en arrière-plan */
+}
+
+.navbar:hover {
+  background-color: rgba(255,255,255,0.95);
+}
+
+.navbar-left, .navbar-center, .navbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logo {
+  height: 70px;  /* Légèrement réduit pour une apparence plus élégante */
+}
+
+.brand-name {
+  font-family: 'CopyDuck', cursive;
+  font-size: 38px;
+  font-weight: bold;
+  margin-left: 10px;
+  color: #2a9d8f;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  text-decoration: none;
+}
+
+.navbar-center {
+  flex: 1;
+  justify-content: center;
+}
+
+.nav-menu ul {
+  list-style: none;
+  display: flex;
+  gap: 30px;
+}
+
+
+.nav-menu ul li a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  font-size: 18px;
+  transition: color 0.3s ease;
+}
+
+
+.nav-menu ul li a:hover {
+  color: #2a9d8f;
+}
+
+.navbar-right .btn-connexion {
+  text-decoration: none;
+  color: #fff;
+  background-color: #2a9d8f;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-weight: 500;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.navbar-right .btn-connexion:hover {
+  background-color: #21867a;
+  transform: scale(1.05);
+}
+
+.nav-menu ul li a.active {
+  color: #2a9d8f;
+}
+
+/* --- SECTIONS PRINCIPALES --- */
+.intro-title {
+  font-size: 52px;
+  position: relative;
+  /* Animation qui alterne entre la couleur de base et le blanc */
+  animation: colorCycle 3s infinite alternate;
+}
+
+/* Définition des images-clés */
+@keyframes colorCycle {
+  0% {
+    color: #333; /* Couleur actuelle */
+  }
+  100% {
+    color: #fff; /* Couleur blanche */
+  }
+}
+
+/* Soulignement du titre (si souhaité) */
+.intro-title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20%;
+  height: 3px;
+  background-color: #2a9d8f; /* même couleur que les autres titres */
+  bottom: 0;
+}
+
+.intro-text {
+  margin-top: 20px;
+  font-size: 20px; /* police légèrement agrandie */
+  line-height: 1.8; /* plus d’espacement entre les lignes */
+  color: #555;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.intro {
+  position: relative;
+  width: 100%;
+  min-height: 100vh; /* ou 90vh, selon la hauteur voulue */
+  overflow: hidden;  /* pour masquer d’éventuels débordements */
+  margin: 0;
+  padding: 0;
+}
+
+.intro-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Remplit tout l’espace */
+  z-index: 0;        /* Derrière le contenu texte */
+}
+
+/*.intro::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('/static/img/neige2.png') no-repeat center center/cover;
+  background-attachment: fixed;
+  filter: blur(0px); 
+  z-index: 0;
+}*/
+
+.intro-container {
+  position: relative;
+  z-index: 1; /* Le contenu passe devant l'image floutée */
+}
+
+
+
+/* Section Hero */
+.hero {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+  padding: 80px 20px;
+}
+  
+  .hero-container {
+    max-width: 1500px; /* ou 1000, 1150, etc. */
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 50px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-left: 10px;
+  }
+  
+  .hero .intro-left {
     flex: 1;
-    color: white;
-}
-
-nav a {
-    text-decoration: none;
-    color: white;
-    font-weight: bold;
-    font-size: 1.2em;
-}
-
-.toggle {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.toggle img {
-    height: 30px;
-}
-
-.toggle span {
-    font-size: 1em;
-}
-
-.switch {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 30px;
-}
-
-.switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #f5f5f5;
-    border-radius: 30px;
-    transition: 0.4s;
-}
-
-.slider:before {
-    position: absolute;
-    content: "";
-    height: 25px;
-    width: 25px;
-    left: 3px;
-    bottom: 2.5px;
-    background-color: #61c0b8;
-    border-radius: 50%;
-    transition: 0.4s;
-}
-
-input:checked + .slider {
-    background-color: #c5e1dc;
-}
-
-input:checked + .slider:before {
-    transform: translateX(30px);
-}
-
-.btn {
-    background-color: #61c0b8;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 1em;
-}
-
-main {
-    max-width: 800px;
-    margin: 20px auto;
-    padding: 10px;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-}
-
-.video-container {
-    display: flex;
-    justify-content: center;
-    margin: 20px 0;
-}
-
-.video-placeholder {
-    width: 100%;
-    max-width: 600px;
-    height: 300px;
-    border: 2px solid #d5c2aa;
-    border-radius: 8px;
-    background-color: #e6e6e6;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-}
-
-.video-placeholder::before {
-    content: "";
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    width: 15px;
-    height: 15px;
-    background-color: #f44336;
-    border-radius: 50%;
-}
-
-.video-placeholder::after {
-    content: "";
-    position: absolute;
-    border-style: solid;
-    border-width: 15px 25px 15px 0;
-    border-color: transparent white transparent transparent;
-    transform: translate(50%, 0);
-}
-
-footer {
-    background-color: #d5c2aa;
-    text-align: center;
-    padding: 10px;
-    margin-top: 20px;
-}
-
-footer a {
-    text-decoration: none;
+    padding-right: 20px;
+    text-align: left;
+  }
+  
+  .hero .intro-left h2 {
+    font-size: 48px;
     color: #333;
+    margin-bottom: 40px;
+    line-height: 1.2;
+  }
+  
+  .hero .intro-right {
+    flex: 1;
+    padding-left: 20px;
+    text-align: right;
+  }
+  
+  .hero .intro-right p {
+    font-size: 18px;
+    color: #555;
+    line-height: 1.8;
+    margin-bottom: 20px;
+  }
+  
+
+
+
+
+/* ------ SECTION UNIVERS WORDEE -------- */ 
+/* Section "L’univers Wordee" */
+.wordee-universe {
+  background-color: #21867a; /* Fond violet */
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.wordee-universe .universe-title {
+  font-size: 32px;
+  margin-bottom: 10px;
+  color: #fff;
+  position: relative;
+  padding-bottom: 8px;
+}
+
+.wordee-universe .universe-title::after {
+  content: "";
+  width: 13%;
+  height: 3px;
+  background: #2a9d8f;
+  display: block;
+  margin: 8px auto 0;
+}
+
+.wordee-universe .universe-subtitle {
+  font-size: 18px;
+  color: #ffffff;
+  margin-bottom: 40px;
+}
+
+/* Grille des items */
+.universe-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Style de chaque carte */
+.universe-item {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  color: #333;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Icônes */
+.universe-icon {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 15px;
+}
+
+/* Titre */
+.universe-item h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  color: #333;
+}
+
+/* Descriptif */
+.universe-desc {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* --- SECTION SERVICES (Slider) --- */
+.services {
+  padding: 80px 20px;
+  background: linear-gradient(135deg, #f3fefd, #f3fefd);
+  text-align: center;
+}
+
+.services .container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+/* Titre de la section */
+.services h2 {
+  font-size: 36px;
+  margin: 0 auto 40px auto; /* centre le titre dans le container */
+  color: #333;
+  position: relative;
+  display: block;           /* passe de inline-block à block */
+  text-align: center;       /* s’assure que le texte est centré */
+  padding-bottom: 8px;
+}
+
+.services h2::after {
+  content: "";
+  width: 20%;
+  height: 3px;
+  background: #2a9d8f;
+  display: block;
+  margin: 8px auto 0;       /* centre le trait sous le texte */
+}
+
+/* Slider de cartes */
+.service-slider {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px 50px;
+  justify-content: center;
+  align-items: start;
+  background: none;    /* supprime un éventuel fond */
+  border: none;        /* retire toute bordure */
+}
+
+.service-slider::-webkit-scrollbar {
+  display: none;
+}
+
+/* Carte individuelle */
+.slider-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 20px 0;
+  background: none;    /* supprime un éventuel fond */
+  border: none;        /* retire toute bordure */
+  box-shadow: none;    /* retire toute ombre */
+}
+
+
+.service-slider {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 colonnes égales */
+  gap: 30px 50px; /* Espacement entre les lignes et les colonnes */
+  justify-content: center;
+  align-items: start; /* Assure un bon alignement */
+}
+
+.service-card {
+  width: 280px;
+  text-align: center;
+  transition: transform 0.3s ease-in-out;
+  cursor: pointer;
+}
+
+.service-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.service-card h3 {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  margin-top: 10px;
+  min-height: 50px; /* Assure un alignement uniforme des titres */
+}
+
+.service-card:hover {
+  transform: scale(1.1);
+  z-index: 10;
+}
+
+/* Card flip effect */
+.service-card {
+  width: 280px;
+  height: 260px; /* Hauteur fixe pour contenir la carte */
+  perspective: 1000px;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.service-card:hover .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+.card-front {
+  /* Vous pouvez ajouter ici d'autres styles si besoin */
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  background-color: #f3fefd; /* Couleur de fond pour la face arrière */
+  border: 0px solid #ccc;
+  color: #333;
+  text-align: center;
+}
+
+/* Encadrement du texte de la face arrière */
+.card-back p {
+  background-color: #f3fefd;
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin: 0;
+}
+
+/* Souligner le mot "Résumé" avec la couleur #2a9d8f */
+.card-back p strong {
+  text-decoration: underline;
+  text-decoration-color: #2a9d8f;
+}
+
+/* --- SECTION MISSION (A PROPOS) --- */
+.mission {
+  background-color: #fff;      /* Fond blanc pour se rapprocher du style clean */
+  padding: 80px 20px;         /* Espace vertical plus généreux */
+}
+
+.mission .container {
+  max-width: 3000px; /* ou 1000, 1150, etc. */
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 50px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+/* Bloc texte à gauche */
+.mission-content {
+  flex: 1;
+  min-width: 800px;           /* Pour éviter un bloc trop étroit sur petits écrans */
+}
+
+/* Petit titre en majuscules (ex. "A PROPOS") */
+.mission-subtitle {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #2a9d8f;
+  margin-bottom: 10px;
+  margin-left: 200px;
+}
+
+/* Titre principal plus grand */
+.mission-heading {
+  font-size: 36px;
+  margin-bottom: 20px;
+  color: #333;
+  line-height: 1.3;
+  margin-left: 200px;
+}
+
+/* Paragraphe */
+.mission-content p {
+  font-size: 18px;
+  color: #555;
+  line-height: 1.8;
+  margin-bottom: 50px;
+  margin-left: 200px;
+}
+
+/* Bouton d'action (CTA) */
+.btn-cta {
+  display: inline-block;
+  background-color: #2a9d8f;
+  color: #fff;
+  padding: 15px 30px;
+  border-radius: 25px;
+  font-size: 18px;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+  margin-left: 200px;
+}
+.btn-cta:hover {
+  background-color: #21867a;
+}
+
+/* Bloc image à droite */
+.mission-image-container {
+  flex: 1;
+  min-width: 300px;
+  position: relative;
+  margin-left: 200px; /* Ajustez la valeur à votre convenance */
+}
+
+/* Image principale */
+.mission-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  position: relative;
+  z-index: 2; /* Pour qu’elle passe devant la forme décorative */
+}
+
+/* Exemple de forme décorative (cercle) derrière l'image */
+.mission-image-container::before {
+  display: none; /* cache la forme circulaire */
+}
+
+/* --- MODALES (CONNEXION & INSCRIPTION) --- */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 2000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+  background-color: #fff;
+  margin: 10% auto;
+  padding: 20px 30px;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 400px;
+  position: relative;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.modal-content h2 {
+  margin-bottom: 20px;
+  text-align: center;
+  color: #333;
+}
+
+.modal-content form {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-content label {
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-content input {
+  margin-bottom: 15px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.modal-content button {
+  padding: 10px;
+  background-color: #2a9d8f;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.modal-content button:hover {
+  background-color: #21867a;
+}
+
+.modal-content p {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 14px;
+  color: #333;
+}
+
+.modal-content a {
+  color: #2a9d8f;
+  text-decoration: none;
+}
+
+.modal-content a:hover {
+  text-decoration: underline;
+}
+
+/* Bouton de fermeture pour les modales */
+.close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  color: #aaa;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+}
+
+/* --- PIED DE PAGE --- */
+.footer {
+  background-color: #333;
+  color: #fff;
+  padding: 40px 20px;
+}
+
+.footer .container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* Newsletter */
+.footer-newsletter {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.footer-newsletter h2 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.footer-newsletter p {
+  margin-bottom: 20px;
+}
+
+.footer-newsletter form {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.footer-newsletter input[type="email"] {
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  min-width: 200px;
+}
+
+.footer-newsletter button {
+  padding: 10px 20px;
+  background-color: #2a9d8f;
+  border: none;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.footer-newsletter button:hover {
+  background-color: #21867a;
+}
+
+/* Sections de liens */
+.footer-sections {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.footer-column {
+  flex: 1;
+  min-width: 200px;
+}
+
+.footer-column h3 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.footer-column ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footer-column ul li {
+  margin-bottom: 8px;
+}
+
+.footer-column ul li a {
+  text-decoration: none;
+  color: #fff;
+  transition: color 0.3s ease; /* Transition sur la couleur */
+}
+
+.footer-column ul li a:hover {
+  color: #2a9d8f; /* Même couleur que la navbar */
+}
+/* Bas de page */
+.footer-bottom {
+  text-align: center;
+  border-top: 1px solid #21867a;
+  padding-top: 20px;
+  font-size: 14px;
 }
