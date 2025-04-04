@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <title>Explorer Wordee</title>
-  <!-- Indispensable pour le responsive sur mobile -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- Lien vers le CSS spécifique à la page Explorer -->
+  <!-- Lien vers le CSS de la page Explorer -->
   <link rel="stylesheet" href="/static/css/explorer.css">
 </head>
 <body>
-  <!-- Barre de navigation (inchangée) -->
+
+  <!-- Barre de navigation (identique à l'ancienne) -->
   <header class="navbar">
     <div class="navbar-left">
       <a href="/" class="logo-link">
@@ -29,43 +28,190 @@
       </nav>
     </div>
     <div class="navbar-right">
-      <a href="javascript:void(0)" class="btn-connexion" id="openLoginModal">Se connecter</a>
+      <a href="/login" class="btn-connexion" id="openLoginModal">Se connecter</a>
     </div>
   </header>
 
-  <!-- Nouveau contenu principal -->
+  <!-- Contenu principal -->
   <main class="explorer-main">
-    <section class="hero-section">
-      <h1 class="hero-heading">
-        Un apprentissage naturel et progressif de l’anglais en s’amusant, pour le parler en grandissant ! 🚀
-      </h1>
 
-      <div class="hero-card">
-        <div class="hero-card-image">
-          <img src="/static/img/explorer/codeswitching.webp" alt="codeswitching">
-        </div>
-        <div class="hero-card-content">
-          <h2>Qu'est ce que le Code Switching ?</h2>
-          <p>
-            Practice your listening, reading, writing and speaking ...
-          </p>
-          <ul>
-            <li>Facilité d'expression : Certains concepts sont plus faciles à exprimer dans une langue que dans une autre.</li>
-            <li>Manque de vocabulaire : Lorsqu’un mot vient plus naturellement dans une langue que dans l’autre.</li>
-            <li>Engagement et émotion : Certaines langues sont plus efficaces pour exprimer des émotions ou des nuances culturelles.</li>
-          </ul>
-          <p>Dans Wordee, le code-switching est utilisé comme méthode d’apprentissage : les enfants sont exposés à l’anglais de manière progressive et naturelle. L’idée est d’introduire des mots anglais dans un contexte en français pour qu’ils deviennent intuitifs. Au fur et à mesure, l'exposition à l'anglais augmente pour favoriser une transition fluide vers le bilinguisme.
+        
 
-            C’est une approche efficace qui dédramatise l’apprentissage des langues et le rend plus accessible et ludique ! 📖</p>
-        </div>
+    <!-- SECTION EXPLICATION CODE-SWITCHING -->
+<section class="code-switching-section">
+  <div class="cs-container">
+    <!-- BLOC TEXTE -->
+    <div class="cs-text-block">
+      <p class="mini-title">NOTRE MÉTHODE</p>
+      <h2 class="cs-title">Le Code-Switching, un outil ludique et immersif</h2>
+      <p class="cs-description">
+        Le <strong>Code-Switching</strong> consiste à alterner entre deux langues 
+        au sein d’une même phrase ou conversation. Chez Wordee, cette approche 
+        favorise une immersion progressive et naturelle en anglais, tout en 
+        conservant des repères familiers pour l’enfant. Cette méthode permet 
+        d’acquérir plus rapidement du vocabulaire et d’ancrer les nouvelles 
+        connaissances dans un contexte concret et motivant.
+      </p>
+    </div>
+    <!-- BLOC IMAGE -->
+    <div class="cs-image-block">
+      <img src="/static/img/explorer/code_switching.jpg" 
+           alt="Illustration Code-Switching" />
+    </div>
+  </div>
+</section>
+
+
+
+<!-- SECTION PARCOURS D'APPRENTISSAGE (Timeline) -->
+<section class="learning-journey-section">
+  <h2 class="lj-main-title">Parcours d'apprentissage</h2>
+  <p class="lj-main-subtitle">Suivez les étapes du voyage Wordee pour progresser en anglais</p>
+  
+  <div class="timeline">
+    <!-- Étape 1 (à gauche) -->
+    <div class="timeline-item left">
+      <div class="content">
+        <h3>1. Découverte du vocabulaire</h3>
+        <p>
+          Les enfants explorent les bases du vocabulaire anglais à travers des histoires simples et des mini-jeux ludiques.
+        </p>
       </div>
-    </section>
+    </div>
+
+    <!-- Étape 2 (à droite) -->
+    <div class="timeline-item right">
+      <div class="content">
+        <h3>2. Approfondissement</h3>
+        <p>
+          Introduction de structures de phrases plus complexes, consolidation du vocabulaire et découverte de nouveaux thèmes.
+        </p>
+      </div>
+    </div>
+
+    <!-- Étape 3 (à gauche) -->
+    <div class="timeline-item left">
+      <div class="content">
+        <h3>3. Activités immersives</h3>
+        <p>
+          Jeux de rôle, défis interactifs et Code-Switching pour encourager l'expression orale et l'écoute active.
+        </p>
+      </div>
+    </div>
+
+    <!-- Étape 4 (à droite) -->
+    <div class="timeline-item right">
+      <div class="content">
+        <h3>4. Évaluation finale</h3>
+        <p>
+          Quiz récapitulatif, retours personnalisés et suivi des progrès pour continuer à s'améliorer.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION NOTRE HISTOIRE -->
+<section class="our-story-section">
+  <div class="story-container">
+    <!-- Bloc image décalée à gauche -->
+    <div class="story-image-block">
+      <img src="/static/img/explorer/histoire.png" alt="Notre Histoire - Loutre" />
+    </div>
+    <!-- Bloc texte -->
+    <div class="story-text-block">
+      <p class="mini-title">NOTRE HISTOIRE</p>
+      <h2 class="story-title">Comment Wordee a vu le jour</h2>
+      <p class="story-description">
+        Chez Wordee, nous sommes partis d’une idée simple : rendre l’apprentissage 
+        de l’anglais ludique, immersif et accessible à tous les enfants. Nous voulions 
+        créer un univers où la curiosité et la joie d’apprendre seraient au cœur de 
+        chaque histoire et de chaque jeu.
+      </p>
+      <p class="story-description">
+        Notre mascotte, la loutre, incarne l’esprit joueur, l’ingéniosité et la solidarité : 
+        trois valeurs qui nous tiennent à cœur. Curieuse par nature, elle adore explorer le monde 
+        et partager ses découvertes. À travers Wordee, elle accompagne les enfants dans leurs aventures, 
+        en veillant à ce qu’ils apprennent tout en s’amusant.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION RÉCOMPENSES & BADGES -->
+<section class="rewards-section">
+  <h2 class="rewards-title">Récompenses et Badges</h2>
+  <p class="rewards-description">
+    En pratiquant régulièrement, les enfants débloquent des récompenses amusantes, des badges à collectionner, et des trophées de progression. Chaque succès est une victoire qui les motive à continuer !
+  </p>
+  <div class="badges-container">
+    <div class="badge">
+      <img src="/static/img/explorer/badgestar.png" alt="Badge étoile">
+      <p>Explorateur Curieux</p>
+    </div>
+    <div class="badge">
+      <img src="/static/img/explorer/badgebook.png" alt="Badge livre">
+      <p>Maître des Histoires</p>
+    </div>
+    <div class="badge">
+      <img src="/static/img/explorer/badgetrophy.png" alt="Badge trophée">
+      <p>Champion Wordee</p>
+    </div>
+  </div>
+</section>
+<!-- SECTION FAQ -->
+<section class="faq-section">
+  <div class="faq-container">
+    <h2 class="faq-title">Foire Aux Questions</h2>
+    <div class="faq-item">
+      <h3 class="faq-question">À qui s’adresse Wordee ?</h3>
+      <p class="faq-answer">
+        Wordee est conçu pour les enfants de 6 à 11 ans, mais aussi pour les parents et enseignants souhaitant une méthode ludique d'apprentissage de l’anglais.
+      </p>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-question">Faut-il savoir lire pour utiliser Wordee ?</h3>
+      <p class="faq-answer">
+        Non ! Wordee utilise des histoires audio, des illustrations interactives et des jeux vocaux pour permettre à tous les enfants de progresser à leur rythme.
+      </p>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-question">Comment suivre les progrès de mon enfant ?</h3>
+      <p class="faq-answer">
+        Une interface dédiée aux parents permet de visualiser les activités réalisées, les badges débloqués et les niveaux atteints.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- SECTION D'INTRO COMME SUR L'IMAGE FOURNIE -->
+<section class="intro-affectif-section">
+  <div class="intro-affectif-container">
+    <p class="mini-titre">L'Essence de Wordee</p>
+    <h1 class="intro-affectif-heading">
+      Transformer l'apprentissage en une aventure <br>
+      pleine d'émotions
+    </h1>
+    <a href="javascript:void(0)" id="startAdventureBtn" class="btn-start-adventure">Démarrer l'aventure</a>
+  </div>
+</section>
+
+
+    
+
+    <!-- AUTRES SECTIONS (Placeholders) -->
+    <!--
+      Ici, tu peux ajouter d'autres sections ou éléments
+      selon tes besoins pour la nouvelle page Explorer
+    -->
+    
+
   </main>
 
-  <!-- Footer (inchangé) -->
+  <!-- Footer (si tu souhaites le conserver) -->
   <footer class="footer" id="contact">
     <div class="container">
-      <!-- Sections de liens -->
       <div class="footer-sections">
         <div class="footer-column">
           <h3>Wordee</h3>
@@ -80,7 +226,7 @@
           <ul>
             <li><a href="#contact">Contact</a></li>
             <li><a href="#mentions">Mentions légales</a></li>
-            <li><a href="#conditions">Conditions d'utilisations</a></li>
+            <li><a href="#conditions">Conditions d'utilisation</a></li>
           </ul>
         </div>
         <div class="footer-column">
@@ -98,12 +244,69 @@
           </ul>
         </div>
       </div>
-
-      <!-- Bas de page -->
       <div class="footer-bottom">
         <p>&copy; 2025 Wordee. Tous droits réservés.</p>
       </div>
     </div>
   </footer>
+
+  <!-- Script JS pour la modale (si besoin) -->
+  <script>
+    // Sélection de la modale de connexion, etc.
+    const openLoginBtn = document.getElementById('openLoginModal');
+    const loginModal = document.getElementById('loginModal');
+    // Permet au bouton "Démarrer l'aventure" d'ouvrir la modale
+    const startAdventureBtn = document.getElementById('startAdventureBtn');
+    if (startAdventureBtn) {
+      startAdventureBtn.addEventListener('click', function() {
+        openLoginBtn.click();// ou ton système d'ouverture de modale
+      });
+    }
+    // ... Ton code de gestion de modale ici ...
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const timelineItems = document.querySelectorAll('.timeline-item');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting) {
+            entry.target.classList.add('animate');
+            observer.unobserve(entry.target); // On arrête d'observer une fois animée
+          }
+        });
+      }, { threshold: 0.5 });
+  
+      timelineItems.forEach(item => {
+        observer.observe(item);
+      });
+    });
+  </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const badges = document.querySelectorAll('.badge');
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          badges.forEach(badge => badge.classList.add('animate-badge'));
+          observer.disconnect();
+        }
+      });
+    }, { threshold: 0.4 });
+
+    const section = document.querySelector('.rewards-section');
+    if (section) observer.observe(section);
+
+    // Effet sonore
+    const hoverSound = new Audio('/static/sounds/pop.mp3');
+    badges.forEach(badge => {
+      badge.addEventListener('mouseenter', () => {
+        hoverSound.currentTime = 0;
+        hoverSound.play();
+      });
+    });
+  });
+</script>
+
 </body>
 </html>

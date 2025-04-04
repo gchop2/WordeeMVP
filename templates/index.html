@@ -32,7 +32,7 @@
     </div>
     <div class="navbar-right">
       <!-- Le lien "Se connecter" ouvre la modale de connexion -->
-      <a href="javascript:void(0)" class="btn-connexion" id="openLoginModal">Se connecter</a>
+      <a href="/login" class="btn-connexion" id="openLoginModal">Se connecter</a>
     </div>
   </header>
 
@@ -280,7 +280,7 @@
           </p>
           
           <!-- Bouton d'action -->
-          <a href="#" class="btn-cta">Commencer l’aventure</a>
+          <a href="/login" id="openLoginModal" class="btn-cta">Commencer l’aventure</a>
         </div>
     
         <!-- Bloc image à droite -->
@@ -345,81 +345,11 @@
     </div>
   </footer>
 
-  <!-- Modale de Connexion -->
-  <div id="loginModal" class="modal">
-    <div class="modal-content">
-      <span class="close" id="closeLoginModal">&times;</span>
-      <h2>Se connecter</h2>
-      <form action="/login" method="post">
-        <label for="login_username">Nom d'utilisateur</label>
-        <input type="text" id="login_username" name="login_username" required>
-        <label for="login_password">Mot de passe</label>
-        <input type="password" id="login_password" name="login_password" required>
-        <button type="submit" class="btn-primary">Connexion</button>
-      </form>
-      <p>Pas encore inscrit ? <a href="#" id="openSignupLink">S'inscrire</a></p>
-    </div>
-  </div>
-
-  <!-- Modale d'Inscription -->
-  <div id="signupModal" class="modal">
-    <div class="modal-content">
-      <!-- Bouton fermeture sous forme d'une flèche dans le coin haut droit -->
-      <span class="close" id="closeSignupModal">&#8592;</span>
-      <h2>S'inscrire</h2>
-      <form action="/signup" method="post">
-        <label for="signup_nom">Nom</label>
-        <input type="text" id="signup_nom" name="signup_nom" required>
-        <label for="signup_prenom">Prénom</label>
-        <input type="text" id="signup_prenom" name="signup_prenom" required>
-        <label for="signup_age">Âge</label>
-        <input type="number" id="signup_age" name="signup_age" required>
-        <label for="signup_username">Nom d'utilisateur</label>
-        <input type="text" id="signup_username" name="signup_username" required>
-        <label for="signup_email">Email</label>
-        <input type="email" id="signup_email" name="signup_email" required>
-        <label for="signup_password">Mot de passe</label>
-        <input type="password" id="signup_password" name="signup_password" required>
-        <label for="signup_confirm_password">Confirmer le mot de passe</label>
-        <input type="password" id="signup_confirm_password" name="signup_confirm_password" required>
-        <button type="submit" class="btn-primary">S'inscrire</button>
-      </form>
-    </div>
-  </div>
+  
 
   <!-- Script pour gérer les modales et le slider -->
   <script>
-    // Gestion des modales
-    const openLoginBtn = document.getElementById('openLoginModal');
-    const loginModal = document.getElementById('loginModal');
-    const closeLoginBtn = document.getElementById('closeLoginModal');
-    const openSignupLink = document.getElementById('openSignupLink');
-    const signupModal = document.getElementById('signupModal');
-    const closeSignupBtn = document.getElementById('closeSignupModal');
-
-    openLoginBtn.addEventListener('click', () => {
-      loginModal.style.display = 'block';
-    });
-    closeLoginBtn.addEventListener('click', () => {
-      loginModal.style.display = 'none';
-    });
-    openSignupLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      loginModal.style.display = 'none';
-      signupModal.style.display = 'block';
-    });
-    closeSignupBtn.addEventListener('click', () => {
-      signupModal.style.display = 'none';
-      loginModal.style.display = 'block';
-    });
-    window.addEventListener('click', (event) => {
-      if (event.target === loginModal) {
-        loginModal.style.display = 'none';
-      }
-      if (event.target === signupModal) {
-        signupModal.style.display = 'none';
-      }
-    });
+    
 
     // Gestion du slider de cartes (si applicable)
     const leftArrow = document.getElementById('leftArrow');
@@ -444,7 +374,7 @@
 
   
   <!-- Ajout des flèches pour le slider -->
-  <script>
+  <script> document.addEventListener('DOMContentLoaded', function() { const observer = new IntersectionObserver(entries => { entries.forEach(entry => { if(entry.isIntersecting) { entry.target.classList.add('animate'); observer.unobserve(entry.target); } }); }, { threshold: 0.5 }); document.querySelectorAll('.universe-item').forEach(item => { observer.observe(item); }); }); 
     
   </script>
 </body>

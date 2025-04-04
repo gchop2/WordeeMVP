@@ -61,10 +61,13 @@ def signup_success():
     return render_template('signup_success.html')
 
 # Route pour traiter la connexion
-@app.route('/login', methods=['POST'])
+@app.route('/login', methods=['GET', 'POST'])
 def login():
-    username = request.form.get('login_username')
-    password = request.form.get('login_password')
+    if request.method == 'GET':
+        return render_template('login.html')
+    else:
+        username = request.form.get('login_username')
+        password = request.form.get('login_password')
 
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
