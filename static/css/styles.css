@@ -194,8 +194,9 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover; /* Remplit tout l’espace */
-  z-index: 0;        /* Derrière le contenu texte */
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none; /* empêche toute interaction */
 }
 
 /*.intro::before {
@@ -781,3 +782,145 @@ body {
 .universe-item { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
 
 .universe-item.animate { opacity: 1; transform: translateY(0); }
+
+
+/*----Banniere des cookies----*/
+#cookie-banner {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background-color: #2a9d8f;
+  color: white;
+  padding: 15px;
+  text-align: center;
+  z-index: 9999;
+}
+
+.cookie-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+#cookie-banner button {
+  background-color: white;
+  color: #2a9d8f;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#cookie-banner button:hover {
+  background-color: #f0f0f0;
+}
+
+/* Responsive mobile et tablette */
+/* === RESPONSIVE DESIGN POUR MOBILES ET TABLETTES === */
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .navbar-left, .navbar-center, .navbar-right {
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .nav-menu ul {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .hero-container,
+  .mission .container {
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+  }
+
+  .mission-content, .mission-image-container {
+    margin-left: 0;
+    min-width: auto;
+  }
+
+  .mission-subtitle,
+  .mission-heading,
+  .mission-content p,
+  .btn-cta {
+    margin-left: 0;
+    text-align: center;
+  }
+
+  .service-slider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: auto;
+    gap: 20px;
+  }
+
+  .column {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .service-card {
+    width: 90%;
+    max-width: 300px;
+    height: auto; /* autorise l'adaptation à la taille du contenu */
+    margin: auto;
+  }
+
+  .card-inner {
+    height: auto;
+  }
+
+  .card-front, .card-back {
+    height: auto;
+    position: relative;
+  }
+
+  .card-back {
+    transform: none;
+    backface-visibility: visible;
+  }
+
+  .service-card:hover .card-inner {
+    transform: none;
+  }
+
+  .service-card h3 {
+    font-size: 16px;
+    line-height: 1.3;
+    min-height: auto;
+  }
+  .universe-items {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-sections {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-column {
+    min-width: 100%;
+  }
+
+  .footer-newsletter form {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+

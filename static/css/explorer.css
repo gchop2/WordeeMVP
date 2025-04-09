@@ -632,4 +632,130 @@
     padding-top: 20px;
     font-size: 14px;
   }
+
+  @media (max-width: 768px) {
+    /* Navbar */
+    .navbar {
+      flex-direction: column;
+      padding: 20px;
+      text-align: center;
+    }
+  
+    .navbar-left, .navbar-center, .navbar-right {
+      justify-content: center;
+      margin: 10px 0;
+    }
+  
+    .nav-menu ul {
+      flex-direction: column;
+      gap: 15px;
+    }
+  
+    /* Code-Switching Section */
+    .cs-container {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+  
+    .cs-text-block, .cs-image-block {
+      padding: 0;
+      flex: 1 1 100%;
+    }
+  
+    .cs-image-block img {
+      max-width: 100%;
+    }
+  
+    /* Timeline Responsive Fix */
+.timeline {
+  padding-left: 20px;
+  padding-right: 20px;
+  overflow-x: hidden;
+}
+
+.timeline::after {
+  left: 20px;
+}
+
+.timeline-item {
+  width: 100%;
+  padding: 0 0 30px 40px;
+  text-align: left;
+  position: relative;
+}
+
+.timeline-item::after {
+  left: 14px;
+  right: auto;
+}
+
+.timeline-item.left,
+.timeline-item.right {
+  left: 0;
+  text-align: left;
+}
+
+.timeline-item.left::after,
+.timeline-item.right::after {
+  left: 14px;
+}
+
+.timeline-item .content {
+  margin-left: 20px;
+}
+
+  
+    /* Notre histoire */
+    .story-container {
+      flex-direction: column;
+      text-align: center;
+    }
+  
+    .story-image-block {
+      transform: none;
+      justify-content: center;
+    }
+  
+    .story-text-block {
+      margin-top: 20px;
+    }
+  
+    /* Récompenses */
+    .badges-container {
+      gap: 30px;
+    }
+  
+    .badge img {
+      width: 100px;
+      height: 100px;
+    }
+  
+    /* Intro émotionnelle */
+    .intro-affectif-heading {
+      font-size: 28px;
+    }
+  
+    .btn-start-adventure {
+      font-size: 16px;
+      padding: 12px 25px;
+    }
+  
+    /* Footer */
+    .footer-sections {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+  
+    .footer-column {
+      min-width: 100%;
+    }
+  
+    .footer-newsletter form {
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+  
   

@@ -1,0 +1,344 @@
+/* ===============================
+   Titres de section
+   =============================== */
+   .section-title {
+    color: #333;                /* Texte en noir/gris foncé */
+    font-size: 36px;            
+    margin-bottom: 50px;        
+    position: relative;         
+    display: inline-block;      
+    font-weight: bold;          
+  }
+  
+  .section-title::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;              /* Positionné sous le texte */
+    left: 50%;                  
+    transform: translateX(-50%); /* Centrage horizontal */
+    width: 80px;                
+    height: 4px;                
+    background-color: #2a9d8f;   /* Ligne bleu/vert */
+  }
+  
+  /* ===============================
+     Section de présentation des offres
+     =============================== */
+  .offer-cards-section {
+    padding: 60px 20px;
+    background-color: #ffffff;
+    text-align: center;
+  }
+  
+  .cards-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+  
+  .offer-card-presentation {
+    background-color: #f7f9fc;
+    border: 2px solid #2a9d8f;
+    border-radius: 8px;
+    padding: 20px;
+    max-width: 400px;
+    flex: 1;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.8s forwards;
+  }
+  
+  .offer-card-presentation:nth-child(1) {
+    animation-delay: 0.2s;
+  }
+  
+  .offer-card-presentation:nth-child(2) {
+    animation-delay: 0.4s;
+  }
+  
+  .offer-card-presentation:hover {
+    transform: translateY(0) scale(1.02);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+  }
+  
+  .card-icon {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 20px;
+  }
+  
+  /* Animation keyframes */
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .offer-price {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 10px 0;
+    color: #2a9d8f;
+  }
+  
+  .free-card .offer-price {
+    color: #43aa8b;
+  }
+  
+  .premium-card .offer-price {
+    color: #e76f51;
+  }
+  
+  /* Boutons CTA */
+  .cta-button {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 12px 24px;
+    border-radius: 30px;
+    background-color: #2a9d8f;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    font-size: 16px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+  
+  .cta-button:hover {
+    background-color: #21867a;
+    transform: translateY(-2px);
+  }
+  
+  /* Premium card enhancement */
+  .premium-card {
+    border-width: 3px;
+    background: linear-gradient(145deg, #ffffff, #f0f9f7);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .premium-card::after {
+    content: "Premium";
+    position: absolute;
+    top: 0;
+    right: 0;
+    background-color: #e76f51;
+    color: #fff;
+    padding: 5px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    border-bottom-left-radius: 8px;
+  }
+  
+  
+  /* ===============================
+     Section sombre intercalée
+     =============================== */
+  .dark-section {
+    padding: 60px 20px;
+    background-color: #222;
+    color: #fff;
+    text-align: center;
+  }
+  
+  .dark-section .section-title {
+    color: #fff;
+  }
+  
+  .dark-section .dark-text {
+    font-size: 18px;
+    margin: 20px auto;
+    max-width: 800px;
+    line-height: 1.6;
+  }
+  
+  .btn-explore {
+    display: inline-block;
+    background-color: #2a9d8f;
+    color: #fff;
+    padding: 12px 25px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-size: 16px;
+    margin-top: 20px;
+    transition: background-color 0.3s ease;
+  }
+  
+  .btn-explore:hover {
+    background-color: #21867a;
+  }
+  
+  /* ===============================
+     Section Comparatif des offres
+     =============================== */
+  .offers-section {
+    padding: 60px 20px;
+    background-color: #f7f9fc;
+    text-align: center;
+  }
+  
+  /* Container pour le tableau */
+  .table-container {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  
+  /* Styles du tableau comparatif */
+  .comparison-table {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    border-collapse: collapse;
+  }
+  
+  .comparison-table th,
+  .comparison-table td {
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    text-align: center;
+  }
+  
+  .comparison-table th {
+    background-color: #2a9d8f;
+    color: #fff;
+    font-size: 18px;
+  }
+  
+  /* Première colonne (Fonctionnalités) */
+  /* Modification du header de la colonne "Fonctionnalité" : fond noir et texte blanc */
+  .comparison-table th.feature {
+    background-color: #000 !important;
+    color: #fff !important;
+    text-align: left;
+    font-weight: bold;
+  }
+  
+  /* Pour les cellules de la première colonne dans le corps du tableau */
+  .comparison-table td.feature {
+    text-align: left;
+    background-color: #fafafa;
+    font-weight: bold;
+  }
+  
+  /* Styles pour le titre et la description dans la cellule "Fonctionnalité" */
+  .feature-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  
+  .feature-desc {
+    font-size: 14px;
+    color: #666;
+  }
+  
+  /* Lignes alternées */
+  .comparison-table tbody tr:nth-child(even) td {
+    background-color: #f9f9f9;
+  }
+  
+  /* Styles pour les coches et croix */
+  .available {
+    color: green;
+    font-size: 24px;
+  }
+  
+  .not-available {
+    color: red;
+    font-size: 24px;
+  }
+  
+  /* En-tête avec icône pour les offres */
+  .offer-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+  }
+  
+  .offer-icon {
+    width: 24px;
+    height: 24px;
+  }
+  
+  @media (max-width: 768px) {
+    /* Navbar responsive */
+    .navbar {
+      flex-direction: column;
+      padding: 20px;
+      text-align: center;
+    }
+  
+    .navbar-left, .navbar-center, .navbar-right {
+      justify-content: center;
+      margin: 10px 0;
+    }
+  
+    .nav-menu ul {
+      flex-direction: column;
+      gap: 15px;
+    }
+  
+    /* Cartes responsive */
+    .cards-container {
+      flex-direction: column;
+      align-items: center;
+    }
+  
+    .offer-card-presentation {
+      max-width: 90%;
+      margin-bottom: 20px;
+    }
+  
+    /* Tableau comparatif responsive */
+    .table-container {
+      overflow-x: auto;
+      width: 100%;
+    }
+  
+    .comparison-table {
+      width: 900px; /* plus que 100% volontairement pour autoriser le scroll horizontal */
+    }
+  
+    .comparison-table th,
+    .comparison-table td {
+      font-size: 14px;
+      padding: 10px;
+    }
+  
+    .feature-title {
+      font-size: 14px;
+    }
+  
+    .feature-desc {
+      font-size: 13px;
+    }
+  
+    .offer-icon {
+      width: 20px;
+      height: 20px;
+    }
+  
+    /* Boutons CTA */
+    .cta-button, .btn-explore {
+      font-size: 15px;
+      padding: 10px 20px;
+    }
+  
+    /* Footer */
+    .footer-sections {
+      flex-direction: column;
+      text-align: center;
+    }
+  
+    .footer-column {
+      min-width: 100%;
+    }
+  
+    .footer-newsletter form {
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+  

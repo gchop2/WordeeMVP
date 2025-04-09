@@ -5,6 +5,7 @@
   <title>Explorer Wordee</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Lien vers le CSS de la page Explorer -->
+  <link rel="stylesheet" href="/static/css/styles.css">
   <link rel="stylesheet" href="/static/css/explorer.css">
 </head>
 <body>
@@ -22,8 +23,8 @@
         <ul>
           <li><a href="/#navbar">Accueil</a></li>
           <li><a href="/explorer" class="active">Explorer Wordee</a></li>
-          <li><a href="/#tarifs">Nos offres</a></li>
-          <li><a href="/#a-propos-page">À propos</a></li>
+          <li><a href="/offers">Nos offres</a></li>
+          <li><a href="/a-propos">À propos</a></li>
         </ul>
       </nav>
     </div>
@@ -210,30 +211,40 @@
   </main>
 
   <!-- Footer (si tu souhaites le conserver) -->
-  <footer class="footer" id="contact">
+  <footer class="footer">
     <div class="container">
+      <div class="footer-newsletter">
+        <h2>Inscrivez-vous à notre newsletter</h2>
+        <p>Recevez les dernières nouvelles et mises à jour de Wordee.</p>
+        <form id="newsletter-form">
+          <input type="email" name="newsletter_email" placeholder="Votre email" required>
+          <button type="submit">S'abonner</button>
+          <span id="newsletter-feedback" style="margin-left:10px;"></span>
+        </form>
+      </div>
       <div class="footer-sections">
         <div class="footer-column">
           <h3>Wordee</h3>
           <ul>
             <li><a href="/#navbar">Accueil</a></li>
             <li><a href="/explorer">Explorer Wordee</a></li>
-            <li><a href="#tarifs">Plans</a></li>
+            <li><a href="/offers">Offres</a></li>
+            <li><a href="/a-propos">À propos</a></li>
           </ul>
         </div>
         <div class="footer-column">
           <h3>Support</h3>
           <ul>
-            <li><a href="#contact">Contact</a></li>
-            <li><a href="#mentions">Mentions légales</a></li>
-            <li><a href="#conditions">Conditions d'utilisation</a></li>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/mentions">Mentions légales</a></li>
+            <li><a href="/cgu">Conditions d'utilisation</a></li>
           </ul>
         </div>
         <div class="footer-column">
           <h3>Abonnement</h3>
           <ul>
-            <li><a href="#comparaison">Comparaison</a></li>
-            <li><a href="#tarif">Tarif</a></li>
+            <li><a href="/compare">Comparaison</a></li>
+            <li><a href="/tarif">Tarif</a></li>
           </ul>
         </div>
         <div class="footer-column">
@@ -307,6 +318,69 @@
     });
   });
 </script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const cookieBanner = document.getElementById('cookie-banner');
+    const acceptCookiesBtn = document.getElementById('accept-cookies');
+    const rejectCookiesBtn = document.getElementById('reject-cookies');
+
+    // Vérifier si le consentement a déjà été donné
+    if (!localStorage.getItem('cookiesAccepted')) {
+      cookieBanner.style.display = 'block';
+    }
+
+    acceptCookiesBtn.addEventListener('click', function() {
+      localStorage.setItem('cookiesAccepted', 'true');
+      cookieBanner.style.display = 'none';
+    });
+
+    rejectCookiesBtn.addEventListener('click', function() {
+      localStorage.setItem('cookiesAccepted', 'false');
+      cookieBanner.style.display = 'none';
+    });
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('newsletter-form');
+    const feedback = document.getElementById('newsletter-feedback');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      fetch('/newsletter', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        feedback.textContent = data.message;
+        feedback.style.color = data.success ? 'green' : 'red';
+        if (data.success) form.reset();
+      })
+      .catch(error => {
+        feedback.textContent = "Erreur de communication avec le serveur.";
+        feedback.style.color = 'red';
+      });
+    });
+  });
+</script>
+
+<!-- Bannière de consentement aux cookies -->
+<div id="cookie-banner" style="display:none;">
+  <div class="cookie-container">
+    <p>
+      Ce site utilise des cookies pour améliorer votre expérience. En continuant, vous acceptez leur utilisation. 
+      <a href="/cgu">En savoir plus</a>
+    </p>
+    <button id="accept-cookies">Accepter</button>
+    <button id="reject-cookies">Refuser</button>
+  </div>
+</div>
 
 </body>
 </html>

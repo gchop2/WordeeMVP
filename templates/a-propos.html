@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>À propos - Wordee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Fichiers CSS globaux et spécifiques -->
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="stylesheet" href="/static/css/about.css">
+</head>
+<body>
+  <!-- Barre de navigation -->
+  <header class="navbar">
+    <div class="navbar-left">
+      <a href="/#navbar" class="logo-link">
+        <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+        <span class="brand-name">Wordee</span>
+      </a>
+    </div>
+    <div class="navbar-center">
+      <nav class="nav-menu">
+        <ul>
+          <li><a href="/#navbar">Accueil</a></li>
+          <li><a href="/explorer">Explorer Wordee</a></li>
+          <li><a href="/offers">Nos offres</a></li>
+          <li><a href="/a-propos" class="active">À propos</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="navbar-right">
+      <a href="/login" class="btn-connexion" id="openLoginModal">Se connecter</a>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="content">
+    <!-- SECTION FUTUR (TIMELINE INTERACTIVE) -->
+    <section class="future-section">
+      <h2 class="section-title">Roadmap</h2>
+      <div class="timeline-wrapper">
+        <!-- Panneaux de contenu (placés au-dessus de la barre) -->
+        <div class="timeline-content">
+          <div class="timeline-panel active" id="date1">
+            <h3>Septembre 2025</h3>
+            <p>
+              Création d'une application mobile pour une expérience immersive.
+            </p>
+          </div>
+          <div class="timeline-panel" id="date2">
+            <h3>Décembre 2025</h3>
+            <p>
+              Mises à jour de la bibliothèque d’histoires.
+            </p>
+          </div>
+          <div class="timeline-panel" id="date3">
+            <h3>Mars 2026</h3>
+            <p>
+              Ajout de nouvelles fonctionnalités d'interaction vocale.
+            </p>
+          </div>
+          <div class="timeline-panel" id="date4">
+            <h3>Octobre 2026</h3>
+            <p>
+              Mise en place du multi-joueur et d'un système de classement.
+            </p>
+          </div>
+        </div>
+        <!-- Barre chronologique -->
+        <div class="timeline">
+          <div class="timeline-line"></div>
+          <!-- Barre de progression -->
+          <div class="timeline-progress"></div>
+          <div class="timeline-item active" data-target="date1">
+            <span class="timeline-date">Jan 2025</span>
+          </div>
+          <div class="timeline-item" data-target="date2">
+            <span class="timeline-date">Avr 2025</span>
+          </div>
+          <div class="timeline-item" data-target="date3">
+            <span class="timeline-date">Sep 2025</span>
+          </div>
+          <div class="timeline-item" data-target="date4">
+            <span class="timeline-date">Déc 2025</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Séparateur blanc entre les sections -->
+    <div class="section-separator"></div>
+
+    <!-- SECTION NOTRE ÉQUIPE -->
+    <section class="about-section team-section">
+      <h2 class="section-title">Notre Équipe</h2>
+      <div class="team-container">
+        <div class="team-member">
+          <img src="/static/img/about/lele.png" alt="Lélé" class="team-photo">
+          <h3>Léana</h3>
+          <p>Co-Fondateur &amp; CEO</p>
+        </div>
+        <div class="team-member">
+          <img src="/static/img/about/guigui.png" alt="Guigui" class="team-photo">
+          <h3>Guillaume</h3>
+          <p>Co-Fondateur &amp; CTO</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION CONTACT -->
+    <section class="contact-section" id="contact">
+      <h2 class="section-title">Contactez-nous</h2>
+      <div class="contact-container">
+        {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash-messages">
+      {% for message in messages %}
+        <p style="color: green;">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+        <form action="/contact" method="post" class="contact-form">
+          <p class="form-heading">Sujet :</p>
+          <select id="subject" name="subject" required>
+            <option value="" disabled selected>Choisissez un sujet</option>
+            <option value="demande_generale">Demande Générale</option>
+            <option value="probleme_technique">Problème Technique</option>
+            <option value="partenariat">Partenariat</option>
+            <option value="autre">Autre</option>
+          </select>
+    
+          <label for="nom">Nom :</label>
+          <input type="text" id="nom" name="nom" required>
+    
+          <label for="prenom">Prénom :</label>
+          <input type="text" id="prenom" name="prenom" required>
+    
+          <label for="email">Email :</label>
+          <input type="email" id="email" name="email" required>
+    
+          <label for="telephone">Téléphone :</label>
+          <input type="tel" id="telephone" name="telephone">
+    
+          <label for="message">Message :</label>
+          <textarea id="message" name="message" rows="5" required></textarea>
+    
+          <button type="submit" class="btn-contact">Envoyer</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer-sections">
+        <div class="footer-column">
+          <h3>Wordee</h3>
+          <ul>
+            <li><a href="/#navbar">Accueil</a></li>
+            <li><a href="/explorer">Explorer Wordee</a></li>
+            <li><a href="/offers">Offres</a></li>
+            <li><a href="/a-propos">À propos</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="/mentions">Mentions légales</a></li>
+            <li><a href="/cgu">Conditions d'utilisation</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Abonnement</h3>
+          <ul>
+            <li><a href="/compare">Comparaison</a></li>
+            <li><a href="/tarif">Tarif</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Suivez-nous</h3>
+          <ul>
+            <li><a href="#instagram">Instagram</a></li>
+            <li><a href="#tiktok">Tiktok</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Wordee. Tous droits réservés.</p>
+      </div>
+    </div>
+  </footer>
+  
+  <!-- Script pour la timeline interactive et mise à jour de la barre de progression -->
+  <script>
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    const timelinePanels = document.querySelectorAll('.timeline-panel');
+    const timelineProgress = document.querySelector('.timeline-progress');
+    const timeline = document.querySelector('.timeline');
+
+    function updateProgress() {
+      let lastActive = null;
+      timelineItems.forEach(item => {
+        if (item.classList.contains('active')) {
+          lastActive = item;
+        }
+      });
+      if (lastActive) {
+        const timelineRect = timeline.getBoundingClientRect();
+        const itemRect = lastActive.getBoundingClientRect();
+        const center = (itemRect.left + itemRect.right) / 2 - timelineRect.left;
+        timelineProgress.style.width = center + "px";
+      }
+    }
+
+    timelineItems.forEach((item, index) => {
+      item.addEventListener('click', () => {
+        timelineItems.forEach((itm, idx) => {
+          if (idx <= index) {
+            itm.classList.add('active');
+          } else {
+            itm.classList.remove('active');
+          }
+        });
+        timelinePanels.forEach(panel => panel.classList.remove('active'));
+        const targetId = item.getAttribute('data-target');
+        document.getElementById(targetId).classList.add('active');
+        updateProgress();
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateProgress();
+    });
+  </script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const cookieBanner = document.getElementById('cookie-banner');
+    const acceptCookiesBtn = document.getElementById('accept-cookies');
+    const rejectCookiesBtn = document.getElementById('reject-cookies');
+
+    // Vérifier si le consentement a déjà été donné
+    if (!localStorage.getItem('cookiesAccepted')) {
+      cookieBanner.style.display = 'block';
+    }
+
+    acceptCookiesBtn.addEventListener('click', function() {
+      localStorage.setItem('cookiesAccepted', 'true');
+      cookieBanner.style.display = 'none';
+    });
+
+    rejectCookiesBtn.addEventListener('click', function() {
+      localStorage.setItem('cookiesAccepted', 'false');
+      cookieBanner.style.display = 'none';
+    });
+  });
+</script>
+<!-- Bannière de consentement aux cookies -->
+<div id="cookie-banner" style="display:none;">
+  <div class="cookie-container">
+    <p>
+      Ce site utilise des cookies pour améliorer votre expérience. En continuant, vous acceptez leur utilisation. 
+      <a href="/cgu">En savoir plus</a>
+    </p>
+    <button id="accept-cookies">Accepter</button>
+    <button id="reject-cookies">Refuser</button>
+  </div>
+</div>
+
+
+</body>
+</html>
