@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Inscription - Wordee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Lien vers le CSS dédié au formulaire d'inscription -->
+  <link rel="stylesheet" href="/static/css/signup.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="/" class="logo-link">
+      <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+      <span class="brand-name">Wordee</span>
+    </a>
+  </header>
+
+  <!-- Conteneur principal -->
+  <main class="signup-main fade-in">
+    <div class="signup-card">
+      <!-- Partie Illustration -->
+      <div class="signup-image">
+        <img src="/static/img/login/fuseelune.png" alt="Illustration d'inscription">
+      </div>
+
+      <!-- Partie Formulaire -->
+      <div class="signup-form-container">
+        <h1>Créer un compte</h1>
+        <p class="subtitle">Rejoins Wordee pour apprendre en t’amusant !</p>
+
+        <!-- Bloc pour afficher les messages flash -->
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="/signup" method="post" class="signup-form">
+          <!-- Ligne 1 : Nom et Prénom -->
+          <div class="two-column">
+            <div class="input-group">
+              <label for="signup_nom">Nom</label>
+              <input type="text" id="signup_nom" name="signup_nom" required>
+            </div>
+            <div class="input-group">
+              <label for="signup_prenom">Prénom</label>
+              <input type="text" id="signup_prenom" name="signup_prenom" required>
+            </div>
+          </div>
+
+          <!-- Ligne 2 : Email (pleine largeur) -->
+          <div class="input-group full-width">
+            <label for="signup_email">Email</label>
+            <input type="email" id="signup_email" name="signup_email" required>
+          </div>
+
+          <!-- Ligne 3 : Mot de passe et Confirmation -->
+          <div class="two-column">
+            <div class="input-group password-group">
+              <!-- Descendre uniquement le texte du label -->
+              <label for="signup_password" class="descend">Mot de passe</label>
+              <input type="password" id="signup_password" name="signup_password" required>
+            </div>
+            <div class="input-group password-group">
+              <label for="signup_confirm_password">Confirmez le mot de passe</label>
+              <input type="password" id="signup_confirm_password" name="signup_confirm_password" required>
+            </div>
+          </div>
+
+          <!-- Ligne 4 : Consentement RGPD -->
+          <div class="input-group full-width">
+            <label for="signup_consent">
+              <input type="checkbox" id="signup_consent" name="signup_consent">
+              J'accepte que mes données soient traitées conformément à la politique RGPD.
+            </label>
+          </div>
+
+          <!-- Bouton de soumission -->
+          <button type="submit" class="btn-primary full-width">Créer mon compte</button>
+        </form>
+
+        <!-- Lien de connexion s'il est déjà inscrit -->
+        <p class="signup-footer">Déjà inscrit ? <a href="/login">Connecte-toi ici !</a></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2025 Wordee • Fait pour apprendre avec le sourire 🧠🌈</p>
+  </footer>
+
+  <!-- Animation Confetti (facultatif) -->
+  <div class="confetti-container">
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+  </div>
+</body>
+</html>

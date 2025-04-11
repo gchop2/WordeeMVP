@@ -2,14 +2,39 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Connexion Réussie - Wordee</title>
-  <link rel="stylesheet" href="/static/css/styles.css">
+  <title>Connexion Établie - Wordee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/css/login.css">
 </head>
 <body>
-  <div class="connexion-established">
-    <h1>Connexion Réussie</h1>
-    <p>Bienvenue, {{ user.username }} !</p>
-    <a href="/" class="btn-primary">Retour à l'accueil</a>
+  <header class="navbar">
+    <a href="/" class="logo-link">
+      <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+      <span class="brand-name">Wordee</span>
+    </a>
+  </header>
+
+  <main class="login-main fade-in">
+    <div class="login-card">
+      <div class="login-form-container">
+         <h1>Connexion Établie</h1>
+         <p>Bienvenue, {{ user.prenom }} {{ user.nom }} !</p>
+         <!-- Vous pouvez afficher ici d'autres informations relatives à la session -->
+         <p><a href="/">Retourner à la page d'accueil</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Wordee • Fait pour apprendre avec le sourire 🧠🌈</p>
+  </footer>
+
+  <div class="confetti-container">
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
   </div>
 </body>
 </html>

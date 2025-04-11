@@ -1,79 +1,307 @@
-/* login.css */
+/* login.css – version modifiée pour remonter le footer et éviter le scroll */
 
-/* Section de la page de connexion */
-.login-section {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 60px 20px;
+/* Importation de la police CopyDuck */
+@font-face {
+  font-family: 'CopyDuck';
+  src: url('/static/fonts/CopyDuck.ttf') format('truetype');
+}
+
+/* Assurer que html et body occupent 100% de la hauteur */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Body en flex vertical pour disposer header, main et footer en colonne */
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(120deg, #ffe4ec, #d6f5f3);
+  color: #444;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background: transparent;
+  justify-content: center;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logo {
+  height: 70px;
+}
+
+.brand-name {
+  font-family: 'CopyDuck', cursive;
+  font-size: 38px;
+  font-weight: bold;
+  margin-left: 10px;
+  color: #2a9d8f;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  text-decoration: none;
+}
+
+/* Animation d’entrée */
+.fade-in {
+  animation: fadeIn 1s ease-in forwards;
+  opacity: 0;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
   }
-  
-  /* Conteneur de la fenêtre de connexion */
-  .login-container {
-    width: 100%;
-    max-width: 400px;
-    padding: 30px;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Zone principale – occupe tout l'espace disponible */
+.login-main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  flex: 1;
+}
+
+/* Carte de login en deux colonnes */
+.login-card {
+  background-color: #fff;
+  border-radius: 20px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  max-width: 800px;
+  width: 100%;
+  min-height: 500px;
+}
+
+/* Partie illustration */
+.login-image {
+  flex: 1;
+  background: #f7f7f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Partie formulaire */
+.login-form-container {
+  flex: 1;
+  padding: 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+h1 {
+  color: #ff69b4;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: #888;
+  margin-bottom: 20px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login-form label {
+  text-align: left;
+  font-weight: bold;
+  color: #333;
+}
+
+.login-form input {
+  padding: 10px;
+  border: 2px solid #ffb6c1;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* Bouton de connexion */
+.btn-primary {
+  background-color: #6ccfcf;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: #4ab3b3;
+}
+
+/* Lien pour accéder au formulaire d'inscription */
+.login-footer {
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.login-footer a {
+  color: #ff69b4;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* Footer global – positionné en bas grâce à la structure flex du body */
+.footer {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+  padding: 20px;
+}
+
+/* ------------------------
+   Confettis animés
+   ------------------------ */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; 
+  overflow: hidden;
+  z-index: 0;
+}
+
+.confetti {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  opacity: 0.8;
+  animation: confettiFall linear infinite;
+}
+
+/* Variantes de confettis */
+.confetti:nth-child(1) { background-color: #FFC107; left: 8%; animation-delay: 0s; animation-duration: 4s; }
+.confetti:nth-child(2) { background-color: #FF5722; left: 16%; animation-delay: 0.2s; animation-duration: 3.8s; }
+.confetti:nth-child(3) { background-color: #4CAF50; left: 24%; animation-delay: 0.4s; animation-duration: 4.2s; }
+.confetti:nth-child(4) { background-color: #03A9F4; left: 32%; animation-delay: 0.1s; animation-duration: 4.5s; }
+.confetti:nth-child(5) { background-color: #E91E63; left: 40%; animation-delay: 0.3s; animation-duration: 3.5s; }
+.confetti:nth-child(6) { background-color: #9C27B0; left: 48%; animation-delay: 0.5s; animation-duration: 4s; }
+.confetti:nth-child(7) { background-color: #673AB7; left: 56%; animation-delay: 0.2s; animation-duration: 3.9s; }
+.confetti:nth-child(8) { background-color: #FF9800; left: 64%; animation-delay: 0.4s; animation-duration: 4.1s; }
+.confetti:nth-child(9) { background-color: #8BC34A; left: 72%; animation-delay: 0.3s; animation-duration: 3.7s; }
+.confetti:nth-child(10) { background-color: #00BCD4; left: 80%; animation-delay: 0.6s; animation-duration: 4.3s; }
+.confetti:nth-child(11) { background-color: #FFC107; left: 88%; animation-delay: 0.5s; animation-duration: 4s; }
+.confetti:nth-child(12) { background-color: #FF5722; left: 12%; animation-delay: 0.2s; animation-duration: 3.8s; }
+.confetti:nth-child(13) { background-color: #4CAF50; left: 20%; animation-delay: 0.7s; animation-duration: 4.2s; }
+.confetti:nth-child(14) { background-color: #03A9F4; left: 35%; animation-delay: 0.3s; animation-duration: 4.5s; }
+.confetti:nth-child(15) { background-color: #E91E63; left: 50%; animation-delay: 0.5s; animation-duration: 3.5s; }
+.confetti:nth-child(16) { background-color: #9C27B0; left: 67%; animation-delay: 0.4s; animation-duration: 4s; }
+.confetti:nth-child(17) { background-color: #673AB7; left: 74%; animation-delay: 0.6s; animation-duration: 4.2s; }
+.confetti:nth-child(18) { background-color: #FF9800; left: 82%; animation-delay: 0.7s; animation-duration: 3.9s; }
+.confetti:nth-child(19) { background-color: #8BC34A; left: 90%; animation-delay: 0.5s; animation-duration: 4.1s; }
+.confetti:nth-child(20) { background-color: #00BCD4; left: 5%; animation-delay: 0.3s; animation-duration: 3.7s; }
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-10px) rotate(0deg);
+    opacity: 1;
   }
-  
-  /* Titre de la page */
-  .login-container h2 {
-    text-align: center;
-    margin-bottom: 20px;
-    color: #333;
+  100% {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
   }
-  
-  /* Groupes de champs du formulaire */
-  .form-group {
-    margin-bottom: 15px;
+}
+
+/* Messages d'erreur avec animation */
+.flash-messages {
+  margin-bottom: 20px;
+  text-align: center;
+  animation: flashAppear 0.5s ease-out;
+  min-height: 30px;
+}
+
+.flash-message {
+  display: inline-block;
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: #fff;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  animation: flashBounce 0.6s ease;
+}
+
+@keyframes flashAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
   }
-  
-  .form-group label {
-    display: block;
-    margin-bottom: 5px;
-    color: #333;
-    font-weight: bold;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
-  
-  .form-group input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+}
+
+@keyframes flashBounce {
+  0% {
+    transform: scale(0.9);
   }
-  
-  /* Bouton de connexion */
-  .btn-primary {
-    width: 100%;
-    padding: 10px;
-    background-color: #2a9d8f;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    font-size: 16px;
-    cursor: pointer;
-    margin-top: 10px;
+  50% {
+    transform: scale(1.05);
   }
-  
-  .btn-primary:hover {
-    background-color: #21867a;
+  100% {
+    transform: scale(1);
   }
-  
-  /* Pied de page du formulaire */
-  .login-footer {
-    text-align: center;
-    margin-top: 15px;
-    font-size: 14px;
+}
+
+/* Adaptation responsive pour mobile */
+@media screen and (max-width: 768px) {
+  .login-card {
+    flex-direction: column;
+    min-height: auto;
   }
-  
-  .login-footer a {
-    color: #2a9d8f;
-    text-decoration: none;
+
+  .login-image {
+    height: 200px;
   }
-  
-  .login-footer a:hover {
-    text-decoration: underline;
-  }
-  
+}
+
+.login-reset {
+  margin-top: 25px; /* Augmenté pour créer un petit espace */
+}
+
+.login-reset a {
+  display: inline-block;
+  color: #6ccfcf;
+  font-weight: bold;
+  text-decoration: none;
+  background-color: #e0f7f7;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.login-reset a:hover {
+  background-color: #c2f0f0;
+  transform: translateY(-2px);
+}

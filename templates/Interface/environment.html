@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mon espace Wordee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/css/environment.css">
+</head>
+<body>
+  <header class="navbar">
+    <a href="/" class="logo-link">
+      <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+      <span class="brand-name">Wordee</span>
+    </a>
+  </header>
+
+  <main class="dashboard">
+    <div class="header">
+      <h1>Bienvenue {{ user.prenom }} 👋</h1>
+      <p>Tu es au niveau <strong>{{ progress.level }}</strong> avec <strong>{{ progress.xp }}</strong> XP</p>
+    </div>
+
+    <div class="xp-bar">
+      <div class="level">Niveau {{ progress.level }}</div>
+      <div class="xp-progress">
+        <div class="xp-progress-fill" style="width: {{ progress.xp % 100 }}%;"></div>
+      </div>
+    </div>
+
+    <h2>📚 Histoires débloquées</h2>
+    <div class="story-grid">
+      {% for story in stories %}
+        <div class="story-card">
+          <h3>{{ story.title }}</h3>
+          <p>{{ story.description }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Wordee • Fait pour apprendre avec le sourire 🧠🌈</p>
+  </footer>
+</body>
+</html>

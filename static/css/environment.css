@@ -1,0 +1,116 @@
+body {
+    background: linear-gradient(120deg, #ffe4ec, #d6f5f3);
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+  }
+  
+  .dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+  
+  .header {
+    text-align: center;
+  }
+  
+  .header h1 {
+    color: #2a9d8f;
+    font-size: 32px;
+  }
+  
+  .xp-bar {
+    margin: 20px auto;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+    text-align: center;
+  }
+  
+  .xp-bar .level {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ff69b4;
+  }
+  
+  .xp-progress {
+    background-color: #eee;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 20px;
+    margin-top: 10px;
+  }
+  
+  .xp-progress-fill {
+    height: 100%;
+    background-color: #6ccfcf;
+    transition: width 0.3s ease;
+  }
+  
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+  }
+  
+  .story-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.2s ease;
+  }
+  
+  .story-card:hover {
+    transform: translateY(-5px);
+  }
+  
+  .story-card h3 {
+    color: #2a9d8f;
+    margin-bottom: 10px;
+  }
+  
+  .story-card p {
+    font-size: 14px;
+    color: #666;
+  }
+  
+  .footer {
+    text-align: center;
+    font-size: 13px;
+    color: #666;
+    padding: 20px;
+    margin-top: 40px;
+  }
+  
+  .navbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: transparent;
+  }
+  
+  .logo-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  
+  .logo {
+    height: 70px;
+  }
+  
+  .brand-name {
+    font-family: 'CopyDuck', cursive;
+    font-size: 38px;
+    font-weight: bold;
+    margin-left: 10px;
+    color: #2a9d8f;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    text-decoration: none;
+  }
+  

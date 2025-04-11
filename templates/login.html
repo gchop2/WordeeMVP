@@ -2,10 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Se connecter - Wordee</title>
+  <title>Connexion - Wordee</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Lien vers le CSS principal et le CSS spécifique à la page de connexion -->
-  <link rel="stylesheet" href="/static/css/styles.css">
   <link rel="stylesheet" href="/static/css/login.css">
 </head>
 <body>
@@ -16,33 +14,71 @@
         <span class="brand-name">Wordee</span>
       </a>
     </div>
-    <div class="navbar-right">
-      <a href="/login" class="btn-connexion">Se connecter</a>
-    </div>
   </header>
 
-  <main class="content">
-    <section class="login-section">
-      <div class="login-container">
-        <h2>Se connecter</h2>
-        <form action="/login" method="post">
-          <div class="form-group">
-            <label for="login_username">Nom d'utilisateur</label>
-            <input type="text" id="login_username" name="login_username" required>
-          </div>
-          <div class="form-group">
-            <label for="login_password">Mot de passe</label>
-            <input type="password" id="login_password" name="login_password" required>
-          </div>
-          <button type="submit" class="btn-primary">Connexion</button>
-        </form>
-        <p class="login-footer">Pas encore inscrit ? <a href="/signup">S'inscrire</a></p>
+  <main class="login-main fade-in">
+    <div class="login-card">
+      <!-- Partie illustration -->
+      <div class="login-image">
+         <img src="/static/img/login/fusee.png" alt="Illustration de connexion">
       </div>
-    </section>
+      <!-- Partie formulaire -->
+      <div class="login-form-container">
+         <h1>Bienvenue chez Wordee 🦦</h1>
+         <p class="subtitle">Apprends en t’amusant !</p>
+        
+         {% with messages = get_flashed_messages() %}
+           {% if messages %}
+             <div class="flash-messages">
+               {% for message in messages %}
+                 <div class="flash-message">{{ message }}</div>
+               {% endfor %}
+             </div>
+           {% endif %}
+         {% endwith %}
+
+         <form action="/login" method="post" class="login-form">
+           <!-- Champ Email à la place du nom d'utilisateur -->
+           <label for="login_email">📧 Email</label>
+           <input type="email" id="login_email" name="login_email" required>
+           
+           <label for="login_password">🔒 Mot de passe</label>
+           <input type="password" id="login_password" name="login_password" required>
+           
+           <button type="submit" class="btn-primary">Se connecter</button>
+         </form>
+         <!-- Lien pour réinitialiser le mot de passe -->
+         <p class="login-reset"><a href="/forgot_password">Mot de passe oublié ?</a></p>
+         <p class="login-footer">Pas encore inscrit ? <a href="/signup">Crée ton compte ici !</a></p>
+      </div>
+    </div>
   </main>
 
   <footer class="footer">
-    <p>&copy; 2025 Wordee. Tous droits réservés.</p>
+    <p>&copy; 2025 Wordee • Fait pour apprendre avec le sourire 🧠🌈</p>
   </footer>
+
+  <div class="confetti-container">
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+  </div>
 </body>
 </html>
