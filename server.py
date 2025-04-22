@@ -7,6 +7,13 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import secrets  # Pour générer le token
 from datetime import datetime, timedelta
+from email.mime.image import MIMEImage
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+import os
+from flask import url_for
+import random
+
 
 
 app = Flask(__name__)
@@ -23,6 +30,29 @@ db_config = {
     "password": "1234",     # Votre mot de passe MySQL
     "database": "wordee"
 }
+
+def compute_level_progress(total_xp):
+    """
+    Calcule le niveau, l'XP courante dans le niveau en cours et le pourcentage
+    de la barre de progression pour un total d'XP donné.
+    
+    Pour le niveau N, l'XP nécessaire est N * 100.
+    Exemple :
+      - Si total_xp = 150 :
+          niveau 1 : 100 XP requise, on retire 100 → xp_restante = 50,
+          niveau = 2 et la barre affichera 50/200, soit 25%
+    """
+    level = 1
+    xp_remaining = total_xp
+    # Tant que l'XP restant est suffisant pour passer le niveau courant,
+    # soustraire le seuil du niveau.
+    while xp_remaining >= level * 100:
+        xp_remaining -= level * 100
+        level += 1
+    required_xp = level * 100  # XP nécessaire pour le niveau en cours
+    progress_percent = (xp_remaining / required_xp) * 100 if required_xp > 0 else 0
+    return level, xp_remaining, required_xp, progress_percent
+
 
 def get_db_connection():
     return mysql.connector.connect(**db_config)
@@ -58,7 +88,8 @@ def envoyer_email(subject, nom, prenom, email, telephone, message):
         h2 {{
           color: #2a9d8f;
         }}
-        p {{
+        
+         {{
           margin-bottom: 10px;
           line-height: 1.5;
         }}
@@ -128,37 +159,123 @@ def home():
 def signup():
     if request.method == 'GET':
         return render_template('signup.html')
-    else:
-        nom = request.form.get('signup_nom')
-        prenom = request.form.get('signup_prenom')
-        email = request.form.get('signup_email')
-        password = request.form.get('signup_password')
-        confirm_password = request.form.get('signup_confirm_password')
-        consent = request.form.get('signup_consent')
 
-        if password != confirm_password:
-            flash("Les mots de passe ne correspondent pas")
-            return redirect(url_for('signup'))
+    # ---- POST ----
+    nom     = request.form['signup_nom']
+    prenom  = request.form['signup_prenom']
+    email   = request.form['signup_email']
+    password= request.form['signup_password']
+    confirm = request.form['signup_confirm_password']
+    consent = request.form.get('signup_consent')
 
-        hashed_password = generate_password_hash(password)
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        try:
-            query = """
-                INSERT INTO users (nom, prenom, email, mdp, consent, consent_date)
-                VALUES (%s, %s, %s, %s, %s, NOW())
-            """
-            cursor.execute(query, (nom, prenom, email, hashed_password, 1 if consent == "on" else 0))
-            conn.commit()
-            flash("Création de compte réussie")
-            return redirect(url_for('signup_success'))
-        except mysql.connector.Error as err:
-            flash("Erreur MySQL: " + str(err))
-            return redirect(url_for('signup'))
-        finally:
-            cursor.close()
-            conn.close()
+    # Vérification des mots de passe
+    if password != confirm:
+        flash("Les mots de passe ne correspondent pas")
+        return redirect(url_for('signup'))
 
+    # Hash + génération du token de vérif
+    hashed     = generate_password_hash(password)
+    token      = secrets.token_urlsafe(16)
+    expiration = datetime.utcnow() + timedelta(hours=24)
+
+    # Insertion en base avec is_verified = 0
+    conn   = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            INSERT INTO users (
+                nom, prenom, email, mdp,
+                consent, consent_date,
+                is_verified, verification_token, verification_token_expiration
+            )
+            VALUES (%s, %s, %s, %s, %s, NOW(), 0, %s, %s)
+        """, (
+            nom, prenom, email, hashed,
+            1 if consent == 'on' else 0,
+            token, expiration
+        ))
+        conn.commit()
+    except mysql.connector.Error as err:
+        flash("Erreur MySQL: " + str(err))
+        return redirect(url_for('signup'))
+    finally:
+        cursor.close()
+        conn.close()
+
+    # Préparation du lien de vérification
+    verify_link = url_for('verify_email', token=token, _external=True)
+
+    # Corps HTML de l’e‑mail, on pointe le logo sur le CID "logo_cid"
+    html_body = f"""\
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>Activez votre compte Wordee</title></head>
+<body style="margin:0;padding:0;background:#f0f4f8;font-family:Arial,sans-serif;">
+  <div style="max-width:600px;margin:30px auto;background:#fff;border-radius:8px;
+              box-shadow:0 4px 12px rgba(0,0,0,0.1);overflow:hidden;">
+    <div style="background:#2a9d8f;padding:20px;text-align:center;">
+      <img src="cid:logo_cid" alt="Logo Wordee" style="height:40px;">
+    </div>
+    <div style="padding:30px;color:#333;">
+      <h1 style="color:#2a9d8f;font-size:24px;margin-bottom:20px;">Activez votre compte Wordee</h1>
+      <p>Bonjour {prenom},</p>
+      <p>Merci de vous être inscrit·e sur Wordee. Pour activer votre compte et commencer à apprendre en t’amusant, cliquez sur le bouton ci‑dessous :</p>
+      <p style="text-align:center;margin:30px 0;">
+        <a href="{verify_link}" style="
+           display:inline-block;
+           background:#2a9d8f;color:#fff;
+           text-decoration:none;padding:12px 24px;
+           border-radius:4px;font-weight:bold;
+        ">Vérifier mon e‑mail</a>
+      </p>
+      <p style="font-size:12px;color:#777;margin-top:20px;">
+        Ce lien expirera dans 24 heures. Si vous ne l’avez pas demandé, ignorez simplement cet e‑mail.
+      </p>
+    </div>
+    <div style="background:#f9f9f9;padding:15px;text-align:center;
+                font-size:12px;color:#999;">
+      &copy; 2025 Wordee • Fait pour apprendre avec le sourire 🧠🌈
+    </div>
+  </div>
+</body>
+</html>
+"""
+
+    # Construction du mail "related" pour inclure l'image inline
+    msg = MIMEMultipart('related')
+    msg['Subject'] = "[Wordee] Vérifiez votre adresse e‑mail"
+    msg['From']    = "wordee.test@gmail.com"
+    msg['To']      = email
+
+    # Alternative HTML
+    msg_alt = MIMEMultipart('alternative')
+    msg.attach(msg_alt)
+    msg_alt.attach(MIMEText(html_body, 'html'))
+
+    # Chargement du logo et attachement inline
+    logo_path = os.path.join(app.root_path, 'static', 'img', 'logo_background.png')
+    with open(logo_path, 'rb') as f:
+        img_data = f.read()
+    logo_img = MIMEImage(img_data, name='logo.png')
+    logo_img.add_header('Content-ID', '<logo_cid>')
+    logo_img.add_header('Content-Disposition', 'inline', filename='logo.png')
+    msg.attach(logo_img)
+
+    # Envoi du mail (silencieux en cas d'erreur)
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+            server.login("wordee.test@gmail.com", "sxhs rxbv unuz paba")
+            server.send_message(msg)
+    except Exception as e:
+        print("Erreur envoi mail vérif :", e)
+
+    # Affiche la page de confirmation
+    return render_template('verification_sent.html', email=email)
+
+
+
+
+# Page de succès d'inscription
 @app.route('/signup_success')
 def signup_success():
     return render_template("signup_success.html")
@@ -168,25 +285,47 @@ def signup_success():
 def login():
     if request.method == 'GET':
         return render_template('login.html')
-    else:
-        email = request.form.get('login_email')
-        password = request.form.get('login_password')
 
+    # POST
+    email = request.form.get('login_email')
+    password = request.form.get('login_password')
+
+    # Récupération de l'utilisateur
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
-    query = "SELECT * FROM users WHERE BINARY email = %s"
-    cursor.execute(query, (email,))
+    cursor.execute("SELECT * FROM users WHERE BINARY email = %s", (email,))
     user_data = cursor.fetchone()
     cursor.close()
     conn.close()
 
-    if user_data and check_password_hash(user_data['mdp'], password):
-        user = User(user_data['id'], user_data['nom'], user_data['prenom'], user_data['email'], user_data['mdp'])
-        login_user(user)
-        return redirect(url_for('connexion_etablie'))
-    else:
+    # 1) L'utilisateur existe-t-il ?
+    if not user_data:
         flash("Email ou mot de passe incorrect")
         return redirect(url_for('login'))
+
+    # 2) Son adresse e‑mail est-elle vérifiée ?
+    if not user_data.get('is_verified'):
+        flash("Veuillez d’abord vérifier votre adresse e‑mail (consultez votre boîte).")
+        return redirect(url_for('login'))
+
+    # 3) Vérification du mot de passe
+    if not check_password_hash(user_data['mdp'], password):
+        flash("Email ou mot de passe incorrect")
+        return redirect(url_for('login'))
+
+    # 4) Tout est bon : on connecte et on redirige vers /histoires
+    user = User(
+        user_data['id'],
+        user_data['nom'],
+        user_data['prenom'],
+        user_data['email'],
+        user_data['mdp']
+    )
+    login_user(user)
+    return redirect(url_for('histoires'))
+
+
+
 
 # Route de déconnexion
 @app.route('/logout')
@@ -196,32 +335,71 @@ def logout():
     flash("Vous avez été déconnecté.")
     return redirect(url_for('login'))
 
+
+
+
+
 # Page protégée pour connexion établie
-@app.route('/connexion_etablie')
+@app.route('/histoires')
 @login_required
-def connexion_etablie():
+def histoires():
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
 
-    # Récupérer la progression utilisateur
+    # 1) Récupérer / initialiser la progression de l'utilisateur
     cursor.execute("SELECT * FROM user_progress WHERE user_id = %s", (current_user.id,))
     progress = cursor.fetchone()
-
-    # Si aucune progression n'existe, on la crée
     if not progress:
         cursor.execute("INSERT INTO user_progress (user_id) VALUES (%s)", (current_user.id,))
         conn.commit()
         cursor.execute("SELECT * FROM user_progress WHERE user_id = %s", (current_user.id,))
         progress = cursor.fetchone()
 
-    # Charger les histoires débloquées (exemple simple : toutes les histoires)
-    cursor.execute("SELECT * FROM histoires")  # Tu pourras filtrer selon les histoires débloquées
-    stories = cursor.fetchall()
+    # 2) Calcul du niveau et de la progression
+    level, current_xp, required_xp, progress_percent = compute_level_progress(progress['xp_total'])
+
+    # 3) Charger toutes les histoires (sans les gros contenus)
+    cursor.execute("""
+      SELECT id, title, cover_image, summary, created_at
+      FROM histoires
+    """)
+    rows = cursor.fetchall()
 
     cursor.close()
     conn.close()
 
-    return render_template('/Interface/environment.html', user=current_user, progress=progress, stories=stories)
+    # 4) Enrichir chaque dict avec l'URL complète de la couverture
+    stories = []
+    for h in rows:
+        h['cover_url'] = url_for('static', filename='uploads/stories/' + h['cover_image'])
+        stories.append(h)
+
+    # 5) Catégorisation
+    #   - Récentes : tri par created_at décroissant
+    recentes = sorted(stories, key=lambda h: h['created_at'], reverse=True)
+
+    #   - Populaires : ici, on prend simplement les mêmes 10 premiers
+    populaires = recentes[:10]
+
+    #   - Recommandées : 10 histoires choisies aléatoirement
+    recommandees = random.sample(stories, min(len(stories), 10))
+
+    # 6) Envoi au template
+    return render_template(
+        'Interface/environment.html',
+        user=current_user,
+        progress=progress,
+        level=level,
+        progress_percent=progress_percent,
+        populaires=populaires,
+        recentes=recentes,
+        recommandees=recommandees
+    )
+
+
+
+
+
 
 @app.route('/forgot_password', methods=['GET', 'POST'])
 def forgot_password():
@@ -341,22 +519,39 @@ def reset_password(token):
     return render_template('reset_password.html', token=token)
 
 
+
+
+
+
 # Les autres routes restent inchangées...
 @app.route('/explorer')
 def explorer():
     return render_template('explorer.html')
 
+
+
+
 @app.route('/offers')
 def offers():
     return render_template('offers.html')
+
+
+
+
 
 @app.route('/a-propos')
 def about():
     return render_template('a-propos.html')
 
+
+
+
 @app.route('/contact')
 def contact_redirect():
     return redirect(url_for('about') + '#contact')
+
+
+
 
 @app.route('/newsletter', methods=['POST'])
 def newsletter():
@@ -377,21 +572,36 @@ def newsletter():
         cursor.close()
         conn.close()
 
+
+
+
 @app.route('/compare')
 def compare_redirect():
     return redirect(url_for('offers') + '#nos-offres')
+
+
+
 
 @app.route('/tarif')
 def tarif_redirect():
     return redirect(url_for('offers') + '#tarif')
 
+
+
+
 @app.route('/mentions')
 def mentions():
     return render_template('mentions.html')
 
+
+
+
 @app.route('/cgu')
 def cgu():
     return render_template('cgu.html')
+
+
+
 
 @app.route('/contact', methods=['POST'])
 def envoyer_contact():
@@ -418,6 +628,58 @@ def envoyer_contact():
         cursor.close()
         conn.close()
     return redirect(url_for('about') + '#contact')
+
+# Route pour séucrisation de la déconnexion
+@app.after_request
+def add_header(response):
+    """
+    Ajoute des en-têtes de contrôle de cache pour empêcher la mise en cache
+    des pages protégées. Ainsi, après une déconnexion, l'utilisateur ne peut
+    pas revenir en arrière et voir une version cache de la session protégée.
+    """
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['Expires'] = '0'
+    return response
+
+
+
+# Route de vérification de l'email
+@app.route('/verify/<token>')
+def verify_email(token):
+    # Connexion à la base et récupération de l'utilisateur via le token
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("""
+        SELECT id, verification_token_expiration
+        FROM users
+        WHERE verification_token = %s
+    """, (token,))
+    user = cursor.fetchone()
+
+    # Cas d'un token invalide ou expiré
+    if not user or datetime.utcnow() > user['verification_token_expiration']:
+        cursor.close()
+        conn.close()
+        return render_template('verification_failed.html')
+
+    # Token valide : on active le compte
+    cursor.execute("""
+        UPDATE users
+        SET is_verified = 1,
+            verification_token = NULL,
+            verification_token_expiration = NULL
+        WHERE id = %s
+    """, (user['id'],))
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    # Affiche la page de succès
+    return render_template('verification_success.html')
+
+
+
 
 if __name__ == '__main__':
     app.run(debug=True)

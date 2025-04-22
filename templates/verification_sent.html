@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Vérification envoyée – Wordee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/css/login.css">
+  <style>
+    /* Amélioration du card */
+    .login-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      padding: 48px 32px;
+      max-width: 500px;
+      margin: 60px auto;
+    }
+
+    .login-form-container h1 {
+      color: #ff6bbd; /* rose Wordee */
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .login-form-container .subtitle {
+      color: #777777;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Bouton principal boosté */
+    .btn-primary {
+      display: inline-block;
+      background: #6adbc7;  /* nuance teal */
+      color: #ffffff;
+      font-weight: bold;
+      padding: 14px 36px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 1.1rem;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover {
+      background: #57c3b1;
+      transform: translateY(-2px);
+    }
+
+    /* Lien secondaire stylé */
+    .btn-secondary {
+      color: #ff6bbd;
+      text-decoration: none;
+      font-weight: bold;
+      margin-left: 24px;
+      font-size: 1rem;
+      transition: color 0.2s;
+    }
+    .btn-secondary:hover {
+      color: #e052aa;
+      text-decoration: underline;
+    }
+
+    /* Centrage et espacement */
+    .login-form-container p:not(.subtitle) {
+      margin-bottom: 2rem;
+      color: #444444;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="{{ url_for('home') }}" class="logo-link">
+      <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+      <span class="brand-name">Wordee</span>
+    </a>
+  </header>
+
+  <main class="login-main fade-in">
+    <div class="login-card">
+      <div class="login-form-container" style="text-align:center;">
+        <h1>Vérification envoyée !</h1>
+        <p class="subtitle">Un lien de vérification vient d’être envoyé à</p>
+        <p><strong>{{ email }}</strong></p>
+        <p>Pour activer votre compte, ouvrez votre boîte mail et cliquez sur le lien reçu.</p>
+        <div>
+          <a href="{{ url_for('login') }}" class="btn-primary">Aller à la connexion</a>
+          <a href="{{ url_for('home') }}" class="btn-secondary">Retour à l’accueil</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Wordee • Fait pour apprendre avec le sourire 🧠🌈</p>
+  </footer>
+</body>
+</html>

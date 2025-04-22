@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Vérification impossible – Wordee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/css/login.css">
+</head>
+<body>
+  <header class="navbar">
+    <a href="/" class="logo-link">
+      <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+      <span class="brand-name">Wordee</span>
+    </a>
+  </header>
+
+  <main class="login-main fade-in">
+    <div class="login-card">
+      <div class="login-form-container">
+        <h1>Vérification invalide</h1>
+        <p>Le lien est invalide ou a expiré.</p>
+        <p>Pour recevoir un nouveau lien, <a href="{{ url_for('signup') }}">réinscrivez-vous</a> ou contactez le support.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Wordee • Fait pour apprendre avec le sourire 🧠🌈</p>
+  </footer>
+</body>
+</html>
