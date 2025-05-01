@@ -1,238 +1,217 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Wordee – Histoires</title>
+  <meta charset="utf-8">
+  <title>Histoires – Wordee</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/static/css/environment.css">
   <link rel="stylesheet" href="/static/css/styles.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/environment.css">
 </head>
 <body>
-
-  <!-- Burger -->
-  <div class="burger" id="burger">
-    <div class="line"></div>
-    <div class="line"></div>
-    <div class="line"></div>
-  </div>
-
-  <!-- Sidebar (inchangée) -->
-  <aside class="sidebar" id="sidebar">
-    <div class="top-section">
-      <div class="avatar">
-        <img src="/static/img/interface/portrait.png" alt="Avatar utilisateur">
-        <div class="status-indicator"></div>
-        <p class="username">{{ user.prenom }}</p>
-        <div class="xp-progress">
-          <div class="xp-bar">
-            <div class="xp-bar-fill" style="width: {{ progress_percent | int }}%;"></div>
-          </div>
-          <div class="xp-level">Niveau <strong>{{ level }}</strong></div>
-        </div>
-      </div>
-      <nav class="menu">
-        <a href="{{ url_for('histoires') }}" class="active">Histoires</a>
-        <a href="#">Jeux</a>
-        <a href="#">Statistiques</a>
-        <a href="#">Paramètres</a>
+  <!-- Barre de navigation (identique à index.html) -->
+  <header class="navbar">
+    <div class="navbar-left">
+      <a href="/histoires" class="logo-link">
+        <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+        <span class="brand-name">Wordee</span>
+      </a>
+    </div>
+    <div class="navbar-center">
+      <nav class="nav-menu">
+        <ul>
+          <li><a href="/histoires" class="active">Histoires</a></li>
+          <li><a href="/jeux">Jeux</a></li>
+          <li><a href="/collections">Collections</a></li>
+          <li><a href="/ton-aventure">Ton Aventure</a></li>
+        </ul>
       </nav>
     </div>
-    <div class="bottom-section">
-      <a href="{{ url_for('logout') }}" class="logout-button">Déconnexion</a>
-      <div class="logo-container">
-        <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
-        <span class="logo-text">Wordee</span>
+    <div class="navbar-right">
+      <!-- Affiche le prénom du current_user -->
+      <span class="user-firstname">{{ current_user.prenom }}</span>
+      <div class="profile-frame" id="openProfileMenu">
+        <img
+  id="navbarAvatar"
+  src="{{ url_for('static', filename='img/avatars/' ~ current_user.avatar) 
+          if current_user.avatar 
+          else url_for('static', filename='img/interface/portrait.png') }}"
+  alt="Profil">
       </div>
     </div>
+    </div>
+  </header>
+
+  <!-- overlay masquant le contenu quand le menu est ouvert -->
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <!-- sidebar caché par défaut -->
+  <aside id="profileSidebar" class="sidebar">
+    <button id="closeSidebar" class="sidebar-close" aria-label="Fermer le menu">&times;</button>
+  
+    <div class="sidebar-header">
+      <!-- Avatar rond centré -->
+      <img
+  src="{% if current_user.avatar %}
+         {{ url_for('static', filename='img/avatars/' ~ current_user.avatar) }}
+       {% else %}
+         {{ url_for('static', filename='img/interface/portrait.png') }}
+       {% endif %}"
+  alt="Avatar"
+  class="sidebar-avatar"
+  id="sidebarAvatar"
+>
+      <!-- Prénom de l’utilisateur -->
+      <h2 class="sidebar-username">{{ current_user.prenom }}</h2>
+  
+      <!-- Barre d’XP -->
+      <div class="xp-container">
+        <div class="xp-bar">
+          <div
+            class="xp-bar-fill"
+            style="width: {{ progress_percent }}%;"
+            title="{{ xp_current }} / {{ xp_needed }} XP"
+          ></div>
+        </div>
+        <p class="sidebar-level">Niveau {{ level }}</p>
+      </div>
+    </div>
+  
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="/profile">Mon profil</a></li>
+        <li><a href="/settings">Paramètres</a></li>
+        <li><a href="/espace_parents">Espace Parents</a></li>
+      </ul>
+    </nav>
+
+    <!-- Nouveau conteneur pour le bouton déconnexion -->
+    <div class="sidebar-logout">
+      <a href="/logout">Déconnexion</a>
+    </div>
+
   </aside>
 
-  <!-- Contenu principal -->
-  <main class="content">
-    {# Hero : première histoire populaire #}
-    {% if populaires %}
-    <div class="hero">
-      <img class="hero-bg" src="" alt="">
-      <div class="hero-gradient"></div>
-      <div class="hero-nav">
-        <button class="nav-arrow prev">‹</button>
-        <button class="nav-arrow next">›</button>
-      </div>
-      <div class="hero-content">
-        <h1 class="hero-title"></h1>
-        <p class="hero-summary"></p>
-        <div class="hero-actions">
-          <a href="#" class="btn btn-play"><i class="icon-play"></i> Lire l'histoire </a>
-          <button class="btn btn-bookmark"><i class="icon-bookmark"></i></button>
-        </div>
-        <div class="hero-progress"></div>
-      </div>
-    </div>
-  
-    <!-- On injecte les données JSON du slider -->
-    <script id="hero-data" type="application/json">
-      {{ populaires|tojson }}
-    </script>
-  
-    <script>
-      const slides   = JSON.parse(document.getElementById("hero-data").textContent);
-      let   current  = 0;
-  
-      // Références DOM
-      const imgEl      = document.querySelector(".hero-bg");
-      const titleEl    = document.querySelector(".hero-title");
-      const summEl     = document.querySelector(".hero-summary");
-      const dotsCont   = document.querySelector(".hero-progress");
-      const prevBtn    = document.querySelector(".nav-arrow.prev");
-      const nextBtn    = document.querySelector(".nav-arrow.next");
-  
-      // Création des pastilles
-      slides.forEach((_, i) => {
-        const dot = document.createElement("span");
-        dot.className = "dot";
-        if (i === 0) dot.classList.add("active");
-        dotsCont.append(dot);
-      });
-      const dots = dotsCont.querySelectorAll(".dot");
-  
-      // Fonction pour afficher une slide
-      function showSlide(idx) {
-        const s = slides[idx];
-        imgEl.src      = s.cover_url;
-        imgEl.alt      = s.title;
-        titleEl.textContent = s.title;
-        summEl.textContent  = s.summary;
-        dots.forEach((d, i) => d.classList.toggle("active", i === idx));
-      }
-  
-      // Handlers flèches
-      prevBtn.addEventListener("click", () => {
-        current = (current + slides.length - 1) % slides.length;
-        showSlide(current);
-      });
-      nextBtn.addEventListener("click", () => {
-        current = (current + 1) % slides.length;
-        showSlide(current);
-      });
-  
-      // Affichage initial
-      showSlide(0);
-    </script>
-  {% endif %}
-
-    {# Sections suivantes #}
-    {% set sections = [
-      { 'title':'Histoires Populaires','list':populaires[1:],'var':'--bg-pop' },
-      { 'title':'Histoires Récentes','list':recentes,'var':'--bg-rec' },
-      { 'title':'Histoires Recommandées','list':recommandees,'var':'--bg-recmd' }
-    ] %}
-    {% for sec in sections %}
-    <section class="band" style="background-color: var({{ sec.var }});">
-      <h2>{{ sec.title }}</h2>
-      <div class="cards">
-        {% for h in sec.list %}
-        <div class="card">
-          <img src="{{ h.cover_url }}" alt="{{ h.title }}">
-          <div class="card-info">
-            <h3>{{ h.title }}</h3>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </section>
-    {% endfor %}
+  <main>
+    <!-- … votre contenu ici … -->
   </main>
 
-  <!-- Scripts pour burger + scroll smooth -->
   <script>
-    document.getElementById('burger').onclick = () => {
-      document.getElementById('burger').classList.toggle('active');
-      document.getElementById('sidebar').classList.toggle('active');
-    };
-    document.querySelectorAll('.cards').forEach(c => {
-      c.addEventListener('wheel', e => {
-        e.preventDefault();
-        c.scrollBy({ left: e.deltaY * 2 });
-      });
-    });
-  </script>
-   <script id="hero-data" type="application/json">
-    {{ populaires|tojson }}
+    const btnOpen  = document.getElementById('openProfileMenu');
+    const btnClose = document.getElementById('closeSidebar');
+    const sidebar  = document.getElementById('profileSidebar');
+    const overlay  = document.getElementById('sidebarOverlay');
+
+    function openSidebar() {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    }
+
+    btnOpen.addEventListener('click', openSidebar);
+    btnClose.addEventListener('click', closeSidebar);
+    overlay.addEventListener('click', closeSidebar);
   </script>
 
-  <script>
+<script>
   document.addEventListener('DOMContentLoaded', () => {
-    const slides  = JSON.parse(document.getElementById('hero-data').textContent);
-    let   current = 0, timer;
-
-    const hero       = document.querySelector('.hero');
-    const imgEl      = document.querySelector('.hero-bg');
-    const titleEl    = document.querySelector('.hero-title');
-    const summaryEl  = document.querySelector('.hero-summary');
-    const dotsCont   = document.querySelector('.hero-progress');
-    const prevBtn    = document.querySelector('.nav-arrow.prev');
-    const nextBtn    = document.querySelector('.nav-arrow.next');
-
-    // 1) créer les pastilles
-    slides.forEach((_, i) => {
-      const dot = document.createElement('span');
-      dot.className = 'dot';
-      if (i === 0) dot.classList.add('active');
-      dotsCont.append(dot);
+    const sidebarAvatar   = document.getElementById('sidebarAvatar');
+    const navbarAvatar    = document.getElementById('navbarAvatar');
+    const avatarModal     = document.getElementById('avatarModal');
+    const modalClose      = document.getElementById('avatarModalClose');
+    const avatarInput     = document.getElementById('avatarInput');
+    const previewImage    = document.getElementById('previewImage');
+    const btnCancel       = document.getElementById('avatarCancel');
+    const btnSave         = document.getElementById('avatarSave');
+  
+    // --- ouverture du sidebar (déjà existant) ---
+    navbarAvatar.addEventListener('click', () => {
+      const sidebar = document.getElementById('profileSidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
     });
-    const dots = dotsCont.querySelectorAll('.dot');
-
-    // 2) rendu sans animation
-    function renderSlide(i) {
-      const s = slides[i];
-      imgEl.src           = s.cover_url;
-      imgEl.alt           = s.title;
-      titleEl.textContent = s.title;
-      summaryEl.textContent = s.summary;
-      dots.forEach((d, idx) => d.classList.toggle('active', idx === i));
-    }
-
-    // 3) fade out → changement → fade in
-    function showSlide(i) {
-      hero.classList.add('is-fading');
-      setTimeout(() => {
-        renderSlide(i);
-        hero.classList.remove('is-fading');
-      }, 500); // doit matcher la transition CSS
-    }
-
-    // 4) fonctions prev/next
-    function nextSlide() {
-      current = (current + 1) % slides.length;
-      showSlide(current);
-    }
-    function prevSlide() {
-      current = (current + slides.length - 1) % slides.length;
-      showSlide(current);
-    }
-
-    prevBtn.addEventListener('click', () => {
-      prevSlide();
-      resetAuto();
+  
+    // --- seul sidebarAvatar ouvre le modal ---
+    sidebarAvatar.addEventListener('click', openModal);
+  
+    // --- fermetures et logique du modal ---
+    modalClose.addEventListener('click', closeModal);
+    btnCancel.addEventListener('click', closeModal);
+  
+    avatarInput.addEventListener('change', () => {
+      const file = avatarInput.files[0];
+      if (file) {
+        previewImage.src = URL.createObjectURL(file);
+      }
     });
-    nextBtn.addEventListener('click', () => {
-      nextSlide();
-      resetAuto();
+  
+    btnSave.addEventListener('click', () => {
+      const file = avatarInput.files[0];
+      if (!file) return;
+      const form = new FormData();
+      form.append('avatar', file);
+      fetch('{{ url_for("upload_avatar") }}', { method: 'POST', body: form })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            sidebarAvatar.src = data.url;
+            navbarAvatar.src  = data.url;
+            closeModal();
+          } else {
+            alert('Erreur : ' + (data.message || 'upload impossible'));
+          }
+        })
+        .catch(() => alert('Erreur réseau, réessayez.'));
     });
-
-    // 5) auto‑défilement
-    function startAuto() {
-      clearInterval(timer);
-      timer = setInterval(nextSlide, 5000);
+  
+    // --- fonctions utilitaires pour le modal ---
+    function openModal() {
+      previewImage.src = sidebarAvatar.src;
+      avatarModal.classList.add('open');
     }
-    function resetAuto() {
-      startAuto();
+    function closeModal() {
+      avatarModal.classList.remove('open');
+      avatarInput.value = '';
     }
-
-    // 6) initialisation
-    renderSlide(0);
-    startAuto();
   });
   </script>
+
+
+  <!-- Modal de changement d'avatar -->
+<div id="avatarModal" class="modal">
+  <div class="modal-content">
+    <button class="modal-close" id="avatarModalClose" aria-label="Fermer">&times;</button>
+    <h3>Modifier votre photo</h3>
+
+    <div class="modal-avatar-preview">
+      <img
+        id="previewImage"
+        src="{% if current_user.avatar %}
+               {{ url_for('static', filename='img/avatars/' ~ current_user.avatar) }}
+             {% else %}
+               {{ url_for('static', filename='img/interface/portrait.png') }}
+             {% endif %}"
+        alt="Aperçu avatar">
+    </div>
+
+    <!-- Bouton de sélection positionné sous l'aperçu -->
+    <label for="avatarInput" class="modal-choose-btn">
+      <i class="icon-upload"></i> Choisir une image
+    </label>
+    <input type="file" id="avatarInput" accept="image/*" hidden>
+
+    <!-- Actions alignées côte à côte, espacées et équilibrées -->
+    <div class="modal-actions">
+      <button id="avatarCancel" class="button-secondary">Annuler</button>
+      <button id="avatarSave"   class="button-primary">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+
 </body>
 </html>

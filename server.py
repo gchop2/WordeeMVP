@@ -13,11 +13,20 @@ from email.mime.multipart import MIMEMultipart
 import os
 from flask import url_for
 import random
+import secrets
+from werkzeug.utils import secure_filename
 
 
 
 app = Flask(__name__)
 app.secret_key = 'votre_clé_secrète'  # Clé secrète pour sécuriser les sessions
+
+app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'img', 'avatars')
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+ALLOWED_EXT = {'png','jpg','jpeg','gif'}
+def allowed_file(filename):
+    ext = filename.rsplit('.',1)[-1].lower()
+    return '.' in filename and ext in ALLOWED_EXT
 
 # Configuration de Flask-Login
 login_manager = LoginManager(app)
@@ -122,24 +131,27 @@ def envoyer_email(subject, nom, prenom, email, telephone, message):
 
 # Modèle utilisateur pour Flask-Login
 class User(UserMixin):
-    def __init__(self, id, nom, prenom, email, mdp):
+    def __init__(self, id, nom, prenom, email, mdp, avatar=None):
         self.id = id
         self.nom = nom
         self.prenom = prenom
         self.email = email
         self.mdp = mdp
+        self.avatar = avatar
 
     @staticmethod
     def get(user_id):
         conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
+        cursor = conn.cursor(buffered=True, dictionary=True)
         query = "SELECT * FROM users WHERE id = %s"
         cursor.execute(query, (user_id,))
         user = cursor.fetchone()
         cursor.close()
         conn.close()
         if user:
-            return User(user['id'], user['nom'], user['prenom'], user['email'], user['mdp'])
+            return User(
+                user['id'], user['nom'], user['prenom'], user['email'], user['mdp'], user['avatar']
+            )
         return None
 
 @login_manager.user_loader
@@ -161,12 +173,12 @@ def signup():
         return render_template('signup.html')
 
     # ---- POST ----
-    nom     = request.form['signup_nom']
-    prenom  = request.form['signup_prenom']
-    email   = request.form['signup_email']
-    password= request.form['signup_password']
-    confirm = request.form['signup_confirm_password']
-    consent = request.form.get('signup_consent')
+    nom      = request.form['signup_nom']
+    prenom   = request.form['signup_prenom']
+    email    = request.form['signup_email']
+    password = request.form['signup_password']
+    confirm  = request.form['signup_confirm_password']
+    consent  = request.form.get('signup_consent')
 
     # Vérification des mots de passe
     if password != confirm:
@@ -182,22 +194,41 @@ def signup():
     conn   = get_db_connection()
     cursor = conn.cursor()
     try:
+        # 1) On crée l’utilisateur
         cursor.execute("""
             INSERT INTO users (
                 nom, prenom, email, mdp,
                 consent, consent_date,
-                is_verified, verification_token, verification_token_expiration
+                is_verified, verification_token, verification_token_expiration,
+                created_at, updated_at
             )
-            VALUES (%s, %s, %s, %s, %s, NOW(), 0, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, NOW(), 0, %s, %s, NOW(), NOW())
         """, (
             nom, prenom, email, hashed,
             1 if consent == 'on' else 0,
             token, expiration
         ))
         conn.commit()
+
+        # 2) On récupère son ID pour initialiser sa progression
+        new_user_id = cursor.lastrowid
+
+        # 3) On crée sa ligne dans user_progress à 0 XP
+        cursor.execute("""
+       INSERT INTO user_progress (
+           user_id, xp_total, created_at, updated_at
+       ) VALUES (%s, %s, NOW(), NOW())
+       ON DUPLICATE KEY UPDATE
+           xp_total    = xp_total,      /* ne change rien */
+           updated_at  = NOW()          /* ou bien simplement laisser en l’état */
+   """, (new_user_id, 0))
+        conn.commit()
+
     except mysql.connector.Error as err:
+        conn.rollback()
         flash("Erreur MySQL: " + str(err))
         return redirect(url_for('signup'))
+
     finally:
         cursor.close()
         conn.close()
@@ -287,39 +318,44 @@ def login():
         return render_template('login.html')
 
     # POST
-    email = request.form.get('login_email')
+    email    = request.form.get('login_email')
     password = request.form.get('login_password')
 
-    # Récupération de l'utilisateur
-    conn = get_db_connection()
+    # 1) Récupération de l'utilisateur avec is_verified
+    conn   = get_db_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM users WHERE BINARY email = %s", (email,))
+    cursor.execute("""
+        SELECT id, nom, prenom, email, mdp, avatar, is_verified
+        FROM users
+        WHERE BINARY email = %s
+    """, (email,))  # ← on récupère désormais is_verified
     user_data = cursor.fetchone()
     cursor.close()
     conn.close()
 
-    # 1) L'utilisateur existe-t-il ?
+    # 2) L'utilisateur existe-t-il ?
     if not user_data:
         flash("Email ou mot de passe incorrect")
         return redirect(url_for('login'))
 
-    # 2) Son adresse e‑mail est-elle vérifiée ?
+    # 3) Vérification de l'email
     if not user_data.get('is_verified'):
-        flash("Veuillez d’abord vérifier votre adresse e‑mail (consultez votre boîte).")
+        flash("Veuillez d’abord vérifier votre adresse e-mail (consultez votre boîte).")
         return redirect(url_for('login'))
 
-    # 3) Vérification du mot de passe
+    # 4) Vérification du mot de passe
     if not check_password_hash(user_data['mdp'], password):
         flash("Email ou mot de passe incorrect")
         return redirect(url_for('login'))
 
-    # 4) Tout est bon : on connecte et on redirige vers /histoires
+    # 5) Tout est bon : connexion
     user = User(
         user_data['id'],
         user_data['nom'],
         user_data['prenom'],
         user_data['email'],
-        user_data['mdp']
+        user_data['mdp'],
+        user_data.get('avatar')    # si vous avez déjà étendu User pour gérer avatar
     )
     login_user(user)
     return redirect(url_for('histoires'))
@@ -334,67 +370,6 @@ def logout():
     logout_user()
     flash("Vous avez été déconnecté.")
     return redirect(url_for('login'))
-
-
-
-
-
-# Page protégée pour connexion établie
-@app.route('/histoires')
-@login_required
-def histoires():
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-
-    # 1) Récupérer / initialiser la progression de l'utilisateur
-    cursor.execute("SELECT * FROM user_progress WHERE user_id = %s", (current_user.id,))
-    progress = cursor.fetchone()
-    if not progress:
-        cursor.execute("INSERT INTO user_progress (user_id) VALUES (%s)", (current_user.id,))
-        conn.commit()
-        cursor.execute("SELECT * FROM user_progress WHERE user_id = %s", (current_user.id,))
-        progress = cursor.fetchone()
-
-    # 2) Calcul du niveau et de la progression
-    level, current_xp, required_xp, progress_percent = compute_level_progress(progress['xp_total'])
-
-    # 3) Charger toutes les histoires (sans les gros contenus)
-    cursor.execute("""
-      SELECT id, title, cover_image, summary, created_at
-      FROM histoires
-    """)
-    rows = cursor.fetchall()
-
-    cursor.close()
-    conn.close()
-
-    # 4) Enrichir chaque dict avec l'URL complète de la couverture
-    stories = []
-    for h in rows:
-        h['cover_url'] = url_for('static', filename='uploads/stories/' + h['cover_image'])
-        stories.append(h)
-
-    # 5) Catégorisation
-    #   - Récentes : tri par created_at décroissant
-    recentes = sorted(stories, key=lambda h: h['created_at'], reverse=True)
-
-    #   - Populaires : ici, on prend simplement les mêmes 10 premiers
-    populaires = recentes[:10]
-
-    #   - Recommandées : 10 histoires choisies aléatoirement
-    recommandees = random.sample(stories, min(len(stories), 10))
-
-    # 6) Envoi au template
-    return render_template(
-        'Interface/environment.html',
-        user=current_user,
-        progress=progress,
-        level=level,
-        progress_percent=progress_percent,
-        populaires=populaires,
-        recentes=recentes,
-        recommandees=recommandees
-    )
 
 
 
@@ -677,6 +652,97 @@ def verify_email(token):
 
     # Affiche la page de succès
     return render_template('verification_success.html')
+
+
+
+
+#---------------------------------#
+#--------INTERFACE USER-----------#
+#---------------------------------#
+@app.route('/histoires')
+@login_required
+def histoires():
+    # Ouvre une connexion à la base de données
+    conn = get_db_connection()
+    cursor = conn.cursor(buffered=True, dictionary=True)
+
+    # Récupère l'XP total de l'utilisateur courant
+    cursor.execute(
+        "SELECT xp_total FROM user_progress WHERE user_id = %s",
+        (current_user.id,)
+    )
+    row = cursor.fetchone()
+
+    # Ferme curseur et connexion
+    cursor.close()
+    conn.close()
+
+    # Détermine l'XP total (0 si aucune entrée)
+    total_xp = row['xp_total'] if row else 0
+
+    # Calcule le niveau, l'XP du niveau en cours, l'XP nécessaire et le pourcentage
+    level, xp_current, xp_needed, progress_percent = compute_level_progress(total_xp)
+
+    # Rend le template en passant toutes les variables nécessaires pour l'affichage du sidebar
+    return render_template(
+        'Interface/environment.html',
+        total_xp=total_xp,
+        level=level,
+        xp_current=xp_current,
+        xp_needed=xp_needed,
+        progress_percent=round(progress_percent, 2)
+    )
+
+
+@app.route('/upload_avatar', methods=['POST'])
+@login_required
+def upload_avatar():
+    file = request.files.get('avatar')
+    if not file or not allowed_file(file.filename):
+        return jsonify({'success': False, 'message': 'Fichier non valide.'}), 400
+
+    # Génère un nom unique
+    filename = secure_filename(f"{current_user.id}_{secrets.token_hex(8)}_{file.filename}")
+    dest = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    file.save(dest)
+
+    # Met à jour la BDD
+    conn   = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE users SET avatar = %s WHERE id = %s",
+        (filename, current_user.id)
+    )
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    # Retourne l’URL de la nouvelle image
+    return jsonify({
+        'success': True,
+        'url': url_for('static', filename=f'img/avatars/{filename}')
+    })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
