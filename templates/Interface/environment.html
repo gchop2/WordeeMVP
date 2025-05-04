@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/static/css/styles.css">
   <link rel="stylesheet" href="/static/css/environment.css">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.6/swiper.css" integrity="sha256-nlUeLPiOVnGPCLfRTmndrDFJPb82oaO0YUpG8XSUtlE=" crossorigin="anonymous">
 </head>
 <body>
   <!-- Barre de navigation (identique à index.html) -->
@@ -22,13 +24,17 @@
           <li><a href="/histoires" class="active">Histoires</a></li>
           <li><a href="/jeux">Jeux</a></li>
           <li><a href="/collections">Collections</a></li>
-          <li><a href="/ton-aventure">Ton Aventure</a></li>
+          <li><a href="/ton-aventure">Mon Aventure</a></li>
         </ul>
       </nav>
     </div>
     <div class="navbar-right">
       <!-- Affiche le prénom du current_user -->
-      <span class="user-firstname">{{ current_user.prenom }}</span>
+      {% if current_user.abonnement == 'Premium' %}
+    <span class="user-title premium">Grand Voyageur</span>
+    {% else %}
+    <span class="user-title free">P'tit Explorateur</span>
+    {% endif %}
       <div class="profile-frame" id="openProfileMenu">
         <img
   id="navbarAvatar"
@@ -81,6 +87,7 @@
         <li><a href="/profile">Mon profil</a></li>
         <li><a href="/settings">Paramètres</a></li>
         <li><a href="/espace_parents">Espace Parents</a></li>
+        <li><a href="/abonnement">Gérer mon abonnement</a></li>
       </ul>
     </nav>
 
@@ -89,11 +96,245 @@
       <a href="/logout">Déconnexion</a>
     </div>
 
+    <!-- Animation confettis (comme sur la page de login) -->
+<div class="confetti-container">
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+</div>
+
   </aside>
 
   <main>
-    <!-- … votre contenu ici … -->
-  </main>
+    {% if stories %}
+    <section id="hero-swiper" class="hero-swiper swiper">
+      <div class="swiper-wrapper">
+        {% for story in stories %}
+        <div
+          class="swiper-slide"
+          style="background-image: url('{{ url_for('static', filename=story.cover_image) }}')"
+        >
+          <div class="slide-mask"></div>
+          <div class="slide-info">
+            <h1 class="slide-title">{{ story.titre }}</h1>
+            <div class="slide-tags">
+              <span>{{ story.Difficulté }}</span>
+              {% if story.Audio == 'oui' %}
+                <span>• Narration Audio</span>
+              {% endif %}
+            </div>
+            <p class="slide-desc">{{ story.description }}</p>
+            <div class="slide-cta">
+              <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-play">
+                ▶ LIRE L’HISTOIRE
+              </a>
+              <a href="#" class="btn-bookmark" title="Ajouter aux favoris">🔖</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <!-- navigation -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <!-- pagination “bulles” -->
+      <div class="swiper-pagination"></div>
+    </section>
+    {% endif %}
+
+
+ <!-- Section Nouveauté -->
+ <section id="nouveautes" class="section-carousel">
+  <h2>Nouveauté</h2>
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow left" aria-label="Précédent">‹</button>
+    <div class="cards">
+      {% for story in nouveautes %}
+      <div class="poster-card">
+        <img
+          src="{{ url_for('static', filename=story.cover_image) }}"
+          alt="{{ story.titre }}"
+          class="poster-image"
+        />
+        <h3 class="poster-title">{{ story.titre }}</h3>
+        <div class="poster-meta">
+          {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-arrow right" aria-label="Suivant">›</button>
+  </div>
+</section>
+
+<!-- Section Recommandé -->
+<section id="recommande" class="section-carousel">
+  <h2>Recommandé</h2>
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow left" aria-label="Précédent">‹</button>
+    <div class="cards">
+      {% for story in recommande %}
+      <div class="poster-card">
+        <img
+          src="{{ url_for('static', filename=story.cover_image) }}"
+          alt="{{ story.titre }}"
+          class="poster-image"
+        />
+        <h3 class="poster-title">{{ story.titre }}</h3>
+        <div class="poster-meta">
+          {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-arrow right" aria-label="Suivant">›</button>
+  </div>
+</section>
+
+<!-- Sections par Difficulté -->
+{% for niveau, stories in diff_sections.items() %}
+  {% if stories %}
+  <section id="diff-{{ niveau|lower }}" class="section-carousel">
+    <h2>{{ niveau }}</h2>
+    <div class="carousel-wrapper">
+      <button class="carousel-arrow left" aria-label="Précédent">‹</button>
+      <div class="cards">
+        {% for story in stories %}
+        <div class="poster-card">
+          <img
+            src="{{ url_for('static', filename=story.cover_image) }}"
+            alt="{{ story.titre }}"
+            class="poster-image"
+          />
+          <h3 class="poster-title">{{ story.titre }}</h3>
+          <div class="poster-meta">
+            {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <button class="carousel-arrow right" aria-label="Suivant">›</button>
+    </div>
+  </section>
+  {% endif %}
+{% endfor %}
+
+<!-- Section Narration Audio -->
+{% if audio_stories %}
+<section id="audio" class="section-carousel">
+  <h2>Narration Audio</h2>
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow left" aria-label="Précédent">‹</button>
+    <div class="cards">
+      {% for story in audio_stories %}
+      <div class="poster-card">
+        <img
+          src="{{ url_for('static', filename=story.cover_image) }}"
+          alt="{{ story.titre }}"
+          class="poster-image"
+        />
+        <h3 class="poster-title">{{ story.titre }}</h3>
+        <div class="poster-meta">
+          {{ story.Difficulté }} • Audio
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-arrow right" aria-label="Suivant">›</button>
+  </div>
+</section>
+{% endif %}
+</main>
+
+<!-- Pied de page -->
+<footer class="footer">
+  <div class="container">
+    <!-- (Optionnel) Newsletter -->
+    <div class="footer-newsletter">
+      <h2>Inscrivez-vous à notre newsletter</h2>
+      <p>Recevez toutes les nouveautés et mises à jour.</p>
+      <form id="newsletter-form">
+        <input type="email" name="newsletter_email" placeholder="Votre email" required>
+        <button type="submit">S'abonner</button>
+        <span id="newsletter-feedback" style="margin-left:10px;"></span>
+      </form>
+    </div>
+
+    <!-- Liens vers sections et menus -->
+    <div class="footer-sections">
+      <!-- Navigation interne (ancres vers vos sections) -->
+      <div class="footer-column">
+        <h3>Navigation rapide</h3>
+        <ul>
+          <li><a href="#hero-swiper">À la une</a></li>
+          <li><a href="#nouveautes">Nouveauté</a></li>
+          <li><a href="#recommande">Recommandé</a></li>
+          {% for niveau in diff_sections.keys() %}
+          <li><a href="#diff-{{ niveau|lower }}">{{ niveau }}</a></li>
+          {% endfor %}
+          <li><a href="#audio">Narration Audio</a></li>
+        </ul>
+      </div>
+
+      <!-- Liens vers les différentes pages du menu principal -->
+      <div class="footer-column">
+        <h3>Menus</h3>
+        <ul>
+          <li><a href="/histoires">Histoires</a></li>
+          <li><a href="/jeux">Jeux</a></li>
+          <li><a href="/collections">Collections</a></li>
+          <li><a href="/ton-aventure">Ton Aventure</a></li>
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div class="footer-column">
+        <h3>Support</h3>
+        <ul>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/mentions">Mentions légales</a></li>
+          <li><a href="/cgu">Conditions d'utilisation</a></li>
+        </ul>
+      </div>
+
+      <!-- Réseaux sociaux -->
+      <div class="footer-column">
+        <h3>Suivez-nous</h3>
+        <ul>
+          <li><a href="#instagram">Instagram</a></li>
+          <li><a href="#tiktok">TikTok</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bas de page -->
+    <div class="footer-bottom">
+      <p>&copy; 2025 Wordee. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>
+
+
+</body>
+
+
 
   <script>
     const btnOpen  = document.getElementById('openProfileMenu');
@@ -179,6 +420,115 @@
     }
   });
   </script>
+
+
+
+
+
+
+  <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      new Swiper('.hero-swiper', {
+        effect: 'fade',
+        fadeEffect: { crossFade: true },
+        speed: 800,
+        loop: true,
+        autoplay: {
+          delay: 4000,
+          disableOnInteraction: false
+        },
+        navigation: {
+          nextEl: '.swiper-button-next',
+          prevEl: '.swiper-button-prev'
+        },
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true
+        }
+      });
+    });
+  </script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Hero déjà en place
+    new Swiper('.hero-swiper', {
+      effect: 'fade',
+      fadeEffect: { crossFade: true },
+      speed: 800,
+      loop: true,
+      autoplay: { delay: 4000, disableOnInteraction: false },
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev'
+      },
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true
+      }
+    });
+  
+     // Carrousel Crunchy-style
+    new Swiper('.dark-swiper', {
+      slidesPerView: 'auto',
+      spaceBetween: 16,
+      freeMode: true,
+      loop: false,
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev'
+      }
+    });
+  });
+  </script>
+
+<script>
+  document.querySelectorAll('.section-carousel').forEach(section => {
+    const wrapper = section.querySelector('.carousel-wrapper');
+    const cards   = wrapper.querySelector('.cards');
+    const leftBtn = wrapper.querySelector('.carousel-arrow.left');
+    const rightBtn= wrapper.querySelector('.carousel-arrow.right');
+
+    // Calcule l’espace défilable et affiche/masque les flèches
+    function updateArrowVisibility() {
+      const needsScroll = cards.scrollWidth > wrapper.clientWidth;
+      if (needsScroll) {
+        leftBtn.style.display   = 'flex';
+        rightBtn.style.display  = 'flex';
+      } else {
+        leftBtn.style.display   = 'none';
+        rightBtn.style.display  = 'none';
+      }
+    }
+
+    // Appelle au chargement et au redimensionnement
+    updateArrowVisibility();
+    window.addEventListener('resize', updateArrowVisibility);
+
+    // Calcul du décalage d’une carte
+    const firstCard = cards.querySelector('.poster-card');
+    const cardStyle = getComputedStyle(firstCard);
+    const cardW     = firstCard.offsetWidth + parseFloat(cardStyle.marginRight);
+    let offset      = 0;
+
+    leftBtn.addEventListener('click', () => {
+      offset = Math.min(offset + cardW, 0);
+      cards.style.transform = `translateX(${offset}px)`;
+    });
+
+    rightBtn.addEventListener('click', () => {
+      const maxShift = Math.min(0, wrapper.clientWidth - cards.scrollWidth);
+      offset = Math.max(offset - cardW, maxShift);
+      cards.style.transform = `translateX(${offset}px)`;
+    });
+  });
+</script>
+
+
+
+
 
 
   <!-- Modal de changement d'avatar -->

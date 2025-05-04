@@ -7,7 +7,8 @@
     margin-bottom: 50px;        
     position: relative;         
     display: inline-block;      
-    font-weight: bold;          
+    font-weight: bold;  
+    scroll-behavior: smooth;        
   }
   
   .section-title::after {

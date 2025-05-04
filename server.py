@@ -131,26 +131,33 @@ def envoyer_email(subject, nom, prenom, email, telephone, message):
 
 # Modèle utilisateur pour Flask-Login
 class User(UserMixin):
-    def __init__(self, id, nom, prenom, email, mdp, avatar=None):
+    def __init__(self, id, nom, prenom, email, mdp, avatar=None, abonnement='Free'):
         self.id = id
         self.nom = nom
         self.prenom = prenom
         self.email = email
         self.mdp = mdp
         self.avatar = avatar
+        self.abonnement = abonnement
 
     @staticmethod
     def get(user_id):
         conn = get_db_connection()
         cursor = conn.cursor(buffered=True, dictionary=True)
-        query = "SELECT * FROM users WHERE id = %s"
+        query = "SELECT id, nom, prenom, email, mdp, avatar, abonnement FROM users WHERE id = %s"
         cursor.execute(query, (user_id,))
         user = cursor.fetchone()
         cursor.close()
         conn.close()
         if user:
             return User(
-                user['id'], user['nom'], user['prenom'], user['email'], user['mdp'], user['avatar']
+                user['id'],
+                user['nom'],
+                user['prenom'],
+                user['email'],
+                user['mdp'],
+                user['avatar'],
+                user.get('abonnement', 'Free')
             )
         return None
 
@@ -656,9 +663,6 @@ def verify_email(token):
 
 
 
-#---------------------------------#
-#--------INTERFACE USER-----------#
-#---------------------------------#
 @app.route('/histoires')
 @login_required
 def histoires():
@@ -666,7 +670,46 @@ def histoires():
     conn = get_db_connection()
     cursor = conn.cursor(buffered=True, dictionary=True)
 
-    # Récupère l'XP total de l'utilisateur courant
+        # 0) Toutes les histoires pour le slider
+    cursor.execute("SELECT * FROM histoires ORDER BY created_at DESC")
+    stories = cursor.fetchall()
+
+    # 1) Nouveautés (5 plus récentes)
+    cursor.execute("""
+        SELECT * FROM histoires
+        ORDER BY created_at DESC
+        LIMIT 9
+    """)
+    nouveautes = cursor.fetchall()
+
+    # 2) Recommandé (5 aléatoires)
+    cursor.execute("""
+        SELECT * FROM histoires
+        ORDER BY RAND()
+        LIMIT 5
+    """)
+    recommande = cursor.fetchall()
+
+    # 3) Sections par difficulté
+    difficulties = ['Découverte','Débutant','Intermédiaire','Difficile','Expert','Bilingue']
+    diff_sections = {}
+    for lvl in difficulties:
+        cursor.execute("""
+            SELECT * FROM histoires
+            WHERE Difficulté = %s
+            ORDER BY titre
+        """, (lvl,))
+        diff_sections[lvl] = cursor.fetchall()
+
+    # 4) Narration Audio
+    cursor.execute("""
+        SELECT * FROM histoires
+        WHERE Audio = 'oui'
+        ORDER BY titre
+    """)
+    audio_stories = cursor.fetchall()
+
+    # 5) Récupère l'XP total de l'utilisateur courant
     cursor.execute(
         "SELECT xp_total FROM user_progress WHERE user_id = %s",
         (current_user.id,)
@@ -683,15 +726,35 @@ def histoires():
     # Calcule le niveau, l'XP du niveau en cours, l'XP nécessaire et le pourcentage
     level, xp_current, xp_needed, progress_percent = compute_level_progress(total_xp)
 
-    # Rend le template en passant toutes les variables nécessaires pour l'affichage du sidebar
+    # Rend le template en passant toutes les listes et variables
     return render_template(
         'Interface/environment.html',
+        stories=stories,
+        nouveautes=nouveautes,
+        recommande=recommande,
+        diff_sections=diff_sections,
+        audio_stories=audio_stories,
         total_xp=total_xp,
         level=level,
         xp_current=xp_current,
         xp_needed=xp_needed,
         progress_percent=round(progress_percent, 2)
     )
+
+
+@app.route('/histoires/<int:id>')
+@login_required
+def lire_histoire(id):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM histoires WHERE id = %s", (id,))
+    story = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    if not story:
+        abort(404)
+    return render_template('Interface/story_detail.html', story=story)
+
 
 
 @app.route('/upload_avatar', methods=['POST'])
