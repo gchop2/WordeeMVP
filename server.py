@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, abort
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -666,70 +666,37 @@ def verify_email(token):
 @app.route('/histoires')
 @login_required
 def histoires():
-    # Ouvre une connexion à la base de données
+    # 1) Récupération des histoires
     conn = get_db_connection()
     cursor = conn.cursor(buffered=True, dictionary=True)
-
-        # 0) Toutes les histoires pour le slider
     cursor.execute("SELECT * FROM histoires ORDER BY created_at DESC")
     stories = cursor.fetchall()
 
-    # 1) Nouveautés (5 plus récentes)
-    cursor.execute("""
-        SELECT * FROM histoires
-        ORDER BY created_at DESC
-        LIMIT 9
-    """)
-    nouveautes = cursor.fetchall()
-
-    # 2) Recommandé (5 aléatoires)
-    cursor.execute("""
-        SELECT * FROM histoires
-        ORDER BY RAND()
-        LIMIT 5
-    """)
-    recommande = cursor.fetchall()
-
-    # 3) Sections par difficulté
-    difficulties = ['Découverte','Débutant','Intermédiaire','Difficile','Expert','Bilingue']
-    diff_sections = {}
-    for lvl in difficulties:
-        cursor.execute("""
-            SELECT * FROM histoires
-            WHERE Difficulté = %s
-            ORDER BY titre
-        """, (lvl,))
-        diff_sections[lvl] = cursor.fetchall()
-
-    # 4) Narration Audio
-    cursor.execute("""
-        SELECT * FROM histoires
-        WHERE Audio = 'oui'
-        ORDER BY titre
-    """)
-    audio_stories = cursor.fetchall()
-
-    # 5) Récupère l'XP total de l'utilisateur courant
-    cursor.execute(
-        "SELECT xp_total FROM user_progress WHERE user_id = %s",
-        (current_user.id,)
-    )
+    # 2) Récupération de l'XP
+    cursor.execute("SELECT xp_total FROM user_progress WHERE user_id = %s", (current_user.id,))
     row = cursor.fetchone()
-
-    # Ferme curseur et connexion
     cursor.close()
     conn.close()
-
-    # Détermine l'XP total (0 si aucune entrée)
     total_xp = row['xp_total'] if row else 0
-
-    # Calcule le niveau, l'XP du niveau en cours, l'XP nécessaire et le pourcentage
     level, xp_current, xp_needed, progress_percent = compute_level_progress(total_xp)
 
-    # Rend le template en passant toutes les listes et variables
+    # 3) Construction des blocs pour le template
+    hero_stories = stories[:5]  # si moins de 5, ça retournera tout simplement ce qu'il y a
+    nouveautes   = stories[:8] if len(stories) > 1 else []
+    rec_candidates = stories[1:] if len(stories) > 1 else []
+    recommande   = random.sample(rec_candidates, 6) if len(rec_candidates) > 6 else rec_candidates
+
+    diff_sections = {}
+    for s in stories:
+        niveau = s.get('Difficulté') or 'Autre'
+        diff_sections.setdefault(niveau, []).append(s)
+
+    audio_stories = [s for s in stories if s.get('Audio') == 'oui']
+
+    # 4) Passage au template
     return render_template(
         'Interface/environment.html',
-        stories=stories,
+        hero_stories=hero_stories,
         nouveautes=nouveautes,
         recommande=recommande,
         diff_sections=diff_sections,
@@ -741,21 +708,30 @@ def histoires():
         progress_percent=round(progress_percent, 2)
     )
 
-
 @app.route('/histoires/<int:id>')
 @login_required
 def lire_histoire(id):
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM histoires WHERE id = %s", (id,))
+    cursor.execute("""
+        SELECT id, titre, description, cover_image, Content, 
+               Illustrations, Difficulté, Audio, Animation 
+        FROM histoires 
+        WHERE id = %s
+    """, (id,))
     story = cursor.fetchone()
     cursor.close()
     conn.close()
+
     if not story:
         abort(404)
-    return render_template('Interface/story_detail.html', story=story)
+        
+    # Parse les illustrations stockées en format string dans la DB
+    if story['Illustrations']:
+        import json
+        story['Illustrations'] = json.loads(story['Illustrations'])
 
-
+    return render_template('Interface/lecture.html', story=story)
 
 @app.route('/upload_avatar', methods=['POST'])
 @login_required
@@ -785,8 +761,6 @@ def upload_avatar():
         'success': True,
         'url': url_for('static', filename=f'img/avatars/{filename}')
     })
-
-
 
 
 

@@ -1,0 +1,333 @@
+/* Base et scrollbar personnalisée */
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #2a9d8f #ffffff;
+}
+
+body {
+    background: #f7f9fc;  /* fond très légèrement gris pour moins de fatigue */
+    line-height: 1.8;     /* espacement des lignes augmenté pour la lisibilité */
+    transition: background-color 0.5s ease;
+}
+
+/* Container principal avec largeur max et marges */
+.lecture-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(42, 157, 143, 0.1);
+}
+
+/* Bouton retour stylisé et amical */
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 0.8rem 1.5rem;
+    background: #2a9d8f;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.btn-back:hover {
+    background: #21867a;
+    transform: scale(1.05);
+}
+
+/* Titre de l'histoire */
+.lecture-title {
+    font-size: 2.5rem;
+    color: #264653;
+    margin-bottom: 2rem;
+    text-align: center;
+    position: relative;
+    padding-bottom: 1rem;
+}
+
+.lecture-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: #2a9d8f;
+    border-radius: 2px;
+}
+
+/* Texte de l'histoire */
+.story-text {
+    font-size: 1.25rem;        /* taille de police confortable */
+    line-height: 1.8;          /* espacement des lignes optimal */
+    color: #333;               /* couleur douce pour le texte */
+    font-family: 'Lexendeca', sans-serif;
+    padding: 1rem;
+    background: #ffffff;
+    border-radius: 15px;
+}
+
+/* Paragraphes */
+.story-text p {
+    margin-bottom: 1.5rem;
+}
+
+/* Style pour les mots importants ou difficiles */
+.story-text strong {
+    color: #2a9d8f;
+    font-weight: 600;
+}
+
+/* Style pour les dialogues */
+.story-text q, 
+.story-text blockquote {
+    color: #21867a;
+    font-style: italic;
+    margin: 1rem 0;
+    padding-left: 1rem;
+    border-left: 3px solid #2a9d8f;
+}
+
+/* Mise en page adaptative pour les images dans l'histoire */
+.story-text img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 2rem 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Style pour les légendes d'images */
+.story-text figcaption {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 0.5rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .lecture-container {
+        padding: 1rem;
+        margin: 1rem;
+    }
+
+    .lecture-title {
+        font-size: 2rem;
+    }
+
+    .story-text {
+        font-size: 1.2rem;
+        padding: 0.5rem;
+    }
+
+    .btn-back {
+        font-size: 1rem;
+        padding: 0.6rem 1.2rem;
+    }
+}
+
+/* Animation douce à l'apparition */
+.lecture-container {
+    animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Style pour les notes ou définitions */
+.definition-box {
+    background: #e0fdfa;
+    border-left: 4px solid #2a9d8f;
+    padding: 1rem;
+    margin: 1.5rem 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.definition-box h4 {
+    color: #2a9d8f;
+    margin-bottom: 0.5rem;
+}
+
+/* Mise en évidence des mots clés */
+.keyword {
+    background: #fff3cd;
+    padding: 0 0.3rem;
+    border-radius: 3px;
+}
+
+/* Cover image */
+.story-cover {
+  width: 100%;
+  max-height: 400px;
+  overflow: hidden;
+  border-radius: 20px;
+  margin-bottom: 2rem;
+}
+
+.story-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Conteneur du contenu */
+.story-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Illustrations */
+.story-illustration {
+  width: 100%;
+  max-height: 300px;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(42, 157, 143, 0.1);
+}
+
+.story-illustration img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .story-cover {
+    max-height: 300px;
+  }
+
+  .story-illustration {
+    max-height: 200px;
+  }
+}
+
+/* Style pour "The End" */
+.story-end {
+    text-align: center;
+    margin: 4rem 0;
+    font-family: 'Imperial Script', cursive;
+    opacity: 0;
+    animation: fadeIn 1.5s ease-in forwards;
+}
+
+.story-end span {
+    font-size: 7rem;
+    color: #1a1a1a;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.15);
+    display: inline-block;
+    transform: rotate(-3deg);
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Style pour le conteneur des boutons */
+.story-buttons-container {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin: 2rem 0 4rem 0;
+    animation: fadeIn 1s ease-in 0.5s forwards;
+    opacity: 0;
+}
+
+/* Style commun pour les boutons */
+.btn-back, .btn-quiz {
+    flex: 1;
+    max-width: 300px;
+    height: 60px;  /* Hauteur fixe identique pour les deux boutons */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    padding: 0 2rem;  /* Padding horizontal uniquement */
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+/* Style spécifique pour le bouton retour */
+.btn-back {
+    background: #264653;
+    box-shadow: 0 4px 15px rgba(38, 70, 83, 0.2);
+}
+
+.btn-back:hover {
+    background: #1a2f36;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(38, 70, 83, 0.3);
+}
+
+/* Style spécifique pour le bouton quiz */
+.btn-quiz {
+    background: #2a9d8f;
+    box-shadow: 0 4px 15px rgba(42, 157, 143, 0.2);
+}
+
+.btn-quiz:hover {
+    background: #21867a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(42, 157, 143, 0.3);
+}
+
+@media (max-width: 768px) {
+    .story-buttons-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .btn-back, .btn-quiz {
+        width: 100%;
+        max-width: none;
+        height: 50px;  /* Hauteur réduite sur mobile */
+    }
+}
+
+/* Style pour la barre de navigation */
+.navbar {
+    background: rgba(255, 255, 255, 0.8);  /* Fond blanc semi-transparent */
+    backdrop-filter: blur(8px);  /* Effet de flou */
+    -webkit-backdrop-filter: blur(8px);  /* Support Safari */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);  /* Bordure subtile */
+    position: sticky;  /* Garde la navbar en haut pendant le scroll */
+    top: 0;
+    z-index: 1000;
+    transition: background-color 0.3s ease;
+}
+
+/* Effet hover sur la navbar pour plus de lisibilité au survol */
+.navbar:hover {
+    background: rgba(255, 255, 255, 0.95);
+}

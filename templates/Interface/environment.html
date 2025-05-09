@@ -122,13 +122,15 @@
 
   </aside>
 
-  <main>
-    {% if stories %}
-    <section id="hero-swiper" class="hero-swiper swiper">
-      <div class="swiper-wrapper">
-        {% for story in stories %}
-        <div
-          class="swiper-slide"
+<main>
+  <!-- 1. Section Hero -->
+  {% if hero_stories %}
+  <section id="hero-swiper" class="hero-swiper swiper">
+    <div class="swiper-wrapper">
+        {% for story in hero_stories %}
+        <div 
+          class="swiper-slide" 
+          data-id="{{ story.id }}" 
           style="background-image: url('{{ url_for('static', filename=story.cover_image) }}')"
         >
           <div class="slide-mask"></div>
@@ -142,7 +144,7 @@
             </div>
             <p class="slide-desc">{{ story.description }}</p>
             <div class="slide-cta">
-              <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-play">
+              <a class="btn-play">
                 ▶ LIRE L’HISTOIRE
               </a>
               <a href="#" class="btn-bookmark" title="Ajouter aux favoris">🔖</a>
@@ -151,18 +153,15 @@
         </div>
         {% endfor %}
       </div>
-      <!-- navigation -->
       <div class="swiper-button-prev"></div>
       <div class="swiper-button-next"></div>
-      <!-- pagination “bulles” -->
       <div class="swiper-pagination"></div>
-    </section>
-    {% endif %}
+  </section>
+  {% endif %}
 
-
- <!-- Section Nouveauté -->
- <section id="nouveautes" class="section-carousel">
-  <h2>Nouveauté</h2>
+  <!-- 2. Section Nouveauté -->
+  <section id="nouveautes" class="section-carousel">
+    <h2>Nouveauté</h2>
   <div class="carousel-wrapper">
     <button class="carousel-arrow left" aria-label="Précédent">‹</button>
     <div class="cards">
@@ -177,16 +176,24 @@
         <div class="poster-meta">
           {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
         </div>
+        <!-- BULLE DE SURVOL -->
+        <div class="poster-tooltip">
+            <h3 class="tooltip-title">{{ story.titre }}</h3>
+            <p class="tooltip-desc">{{ story.description }}</p>
+            <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
+              Lire
+            </a>
+          </div>
       </div>
       {% endfor %}
     </div>
     <button class="carousel-arrow right" aria-label="Suivant">›</button>
   </div>
-</section>
+  </section>
 
-<!-- Section Recommandé -->
-<section id="recommande" class="section-carousel">
-  <h2>Recommandé</h2>
+  <!-- 3. Section Recommandé -->
+  <section id="recommande" class="section-carousel">
+    <h2>Recommandé</h2>
   <div class="carousel-wrapper">
     <button class="carousel-arrow left" aria-label="Précédent">‹</button>
     <div class="cards">
@@ -201,22 +208,30 @@
         <div class="poster-meta">
           {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
         </div>
+        <!-- BULLE DE SURVOL -->
+        <div class="poster-tooltip">
+          <h3 class="tooltip-title">{{ story.titre }}</h3>
+          <p class="tooltip-desc">{{ story.description }}</p>
+          <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
+            Lire
+          </a>
+        </div>
       </div>
       {% endfor %}
     </div>
     <button class="carousel-arrow right" aria-label="Suivant">›</button>
   </div>
-</section>
+  </section>
 
-<!-- Sections par Difficulté -->
-{% for niveau, stories in diff_sections.items() %}
-  {% if stories %}
-  <section id="diff-{{ niveau|lower }}" class="section-carousel">
-    <h2>{{ niveau }}</h2>
-    <div class="carousel-wrapper">
-      <button class="carousel-arrow left" aria-label="Précédent">‹</button>
+  <!-- 4-9. Sections par Difficulté dans l'ordre spécifié -->
+  {% for niveau in ['Découverte', 'Débutant', 'Intermédiaire', 'Difficile', 'Expert', 'Bilingue'] %}
+    {% if diff_sections[niveau] %}
+    <section id="diff-{{ niveau|lower }}" class="section-carousel">
+      <h2>{{ niveau }}</h2>
+      <div class="carousel-wrapper">
+        <button class="carousel-arrow left" aria-label="Précédent">‹</button>
       <div class="cards">
-        {% for story in stories %}
+        {% for story in diff_sections[niveau] %}
         <div class="poster-card">
           <img
             src="{{ url_for('static', filename=story.cover_image) }}"
@@ -227,19 +242,27 @@
           <div class="poster-meta">
             {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
           </div>
+          <!-- BULLE DE SURVOL -->
+        <div class="poster-tooltip">
+          <h3 class="tooltip-title">{{ story.titre }}</h3>
+          <p class="tooltip-desc">{{ story.description }}</p>
+          <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
+            Lire
+          </a>
+        </div>
         </div>
         {% endfor %}
       </div>
       <button class="carousel-arrow right" aria-label="Suivant">›</button>
     </div>
-  </section>
-  {% endif %}
-{% endfor %}
+    </section>
+    {% endif %}
+  {% endfor %}
 
-<!-- Section Narration Audio -->
-{% if audio_stories %}
-<section id="audio" class="section-carousel">
-  <h2>Narration Audio</h2>
+  <!-- 10. Section Narration Audio -->
+  {% if audio_stories %}
+  <section id="audio" class="section-carousel">
+    <h2>Narration Audio</h2>
   <div class="carousel-wrapper">
     <button class="carousel-arrow left" aria-label="Précédent">‹</button>
     <div class="cards">
@@ -254,16 +277,24 @@
         <div class="poster-meta">
           {{ story.Difficulté }} • Audio
         </div>
+        <!-- BULLE DE SURVOL -->
+        <div class="poster-tooltip">
+          <h3 class="tooltip-title">{{ story.titre }}</h3>
+          <p class="tooltip-desc">{{ story.description }}</p>
+          <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
+            Lire
+          </a>
+        </div>
       </div>
       {% endfor %}
     </div>
     <button class="carousel-arrow right" aria-label="Suivant">›</button>
   </div>
-</section>
-{% endif %}
+  </section>
+  {% endif %}
 </main>
 
-<!-- Pied de page -->
+<!-- 11. Footer -->
 <footer class="footer">
   <div class="container">
     <!-- (Optionnel) Newsletter -->
@@ -428,38 +459,19 @@
 
   <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      new Swiper('.hero-swiper', {
-        effect: 'fade',
-        fadeEffect: { crossFade: true },
-        speed: 800,
-        loop: true,
-        autoplay: {
-          delay: 4000,
-          disableOnInteraction: false
-        },
-        navigation: {
-          nextEl: '.swiper-button-next',
-          prevEl: '.swiper-button-prev'
-        },
-        pagination: {
-          el: '.swiper-pagination',
-          clickable: true
-        }
-      });
-    });
-  </script>
-
-
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    // Hero déjà en place
-    new Swiper('.hero-swiper', {
+    // ← récupère en JS la liste des IDs de vos stories
+    const heroIds = {{ hero_stories | map(attribute='id') | list | tojson }};
+    
+    // 1) Init Swiper
+    const heroSwiper = new Swiper('.hero-swiper', {
       effect: 'fade',
       fadeEffect: { crossFade: true },
       speed: 800,
       loop: true,
-      autoplay: { delay: 4000, disableOnInteraction: false },
+      autoplay: {
+        delay: 4000,
+        disableOnInteraction: false
+      },
       navigation: {
         nextEl: '.swiper-button-next',
         prevEl: '.swiper-button-prev'
@@ -469,20 +481,21 @@
         clickable: true
       }
     });
-  
-     // Carrousel Crunchy-style
-    new Swiper('.dark-swiper', {
-      slidesPerView: 'auto',
-      spaceBetween: 16,
-      freeMode: true,
-      loop: false,
-      navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev'
-      }
+    
+    // 2) On bind le clic dès que le script est exécuté
+    document.querySelectorAll('.hero-swiper .btn-play').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        // realIndex est toujours l’index "original" de la slide affichée
+        const idx = heroSwiper.realIndex;
+        const storyId = heroIds[idx];
+        window.location.href = `/histoires/${storyId}`;
+      });
     });
-  });
   </script>
+
+
+
 
 <script>
   document.querySelectorAll('.section-carousel').forEach(section => {
@@ -522,6 +535,42 @@
       const maxShift = Math.min(0, wrapper.clientWidth - cards.scrollWidth);
       offset = Math.max(offset - cardW, maxShift);
       cards.style.transform = `translateX(${offset}px)`;
+    });
+  });
+</script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Récupère toutes les cards
+    const cards = document.querySelectorAll('.poster-card');
+
+    cards.forEach(card => {
+      const tooltip = card.querySelector('.poster-tooltip');
+      
+      // Au clic sur la card, bascule la bulle
+      card.addEventListener('click', function(e) {
+        // Empêche la carte de réagir au clic du bouton “Lire”
+        if (e.target.closest('.btn-read')) return;
+
+        // Désactive toutes les autres
+        cards.forEach(c => c.classList.remove('active'));
+        // Active ou désactive la card cliquée
+        this.classList.toggle('active');
+      });
+
+      // Si on clique dans la bulle, on veut aussi qu’elle reste active
+      tooltip.addEventListener('click', function(e) {
+        e.stopPropagation();
+        this.classList.add('active');
+      });
+    });
+
+    // Clic en-dehors : ferme toute bulle ouverte
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.poster-card')) {
+        cards.forEach(c => c.classList.remove('active'));
+      }
     });
   });
 </script>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Lire – {{ story.titre }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/environment.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lecture.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Imperial+Script&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
+</head>
+<body>
+
+  <!-- Barre de navigation -->
+  <header class="navbar">
+    <div class="navbar-left">
+      <a href="/histoires" class="logo-link">
+        <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+        <span class="brand-name">Wordee</span>
+      </a>
+    </div>
+    <div class="navbar-center">
+      <nav class="nav-menu">
+        <ul>
+          <li><a href="/histoires" class="active">Histoires</a></li>
+          <li><a href="/jeux">Jeux</a></li>
+          <li><a href="/collections">Collections</a></li>
+          <li><a href="/ton-aventure">Mon Aventure</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="navbar-right">
+      {% if current_user.abonnement == 'Premium' %}
+        <span class="user-title premium">Grand Voyageur</span>
+      {% else %}
+        <span class="user-title free">P'tit Explorateur</span>
+      {% endif %}
+      <div class="profile-frame">
+        <img
+          src="{{ url_for('static', filename='img/avatars/' ~ current_user.avatar) 
+              if current_user.avatar 
+              else url_for('static', filename='img/interface/portrait.png') }}"
+          alt="Profil">
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu Principal -->
+  <main class="lecture-container">
+    <!-- Cover image -->
+    <div class="story-cover">
+      <img src="{{ url_for('static', filename=story.cover_image) }}" alt="{{ story.titre }}">
+    </div>
+
+    <!-- Titre -->
+    <h1 class="lecture-title">{{ story.titre }}</h1>
+
+    <!-- Contenu alternant texte et illustrations -->
+    <article class="story-content">
+      <!-- Première partie du texte -->
+      <div class="story-text">
+        {{ story["Content"]|truncate(length=500)|safe }}
+      </div>
+
+      <!-- Illustration 1 -->
+      {% if story.Illustrations %}
+      <div class="story-illustration">
+        <img src="{{ url_for('static', filename=story.Illustrations[0]) }}" 
+             alt="Illustration 1 - {{ story.titre }}">
+      </div>
+      {% endif %}
+
+      <!-- Deuxième partie du texte -->
+      <div class="story-text">
+        {{ story["Content"][500:1000]|safe }}
+      </div>
+
+      <!-- Illustration 2 -->
+      {% if story.Illustrations and story.Illustrations|length > 1 %}
+      <div class="story-illustration">
+        <img src="{{ url_for('static', filename=story.Illustrations[1]) }}" 
+             alt="Illustration 2 - {{ story.titre }}">
+      </div>
+      {% endif %}
+
+      <!-- Dernière partie du texte -->
+      <div class="story-text">
+        {{ story["Content"][1000:]|safe }}
+      </div>
+
+      <!-- Illustration 3 -->
+      {% if story.Illustrations and story.Illustrations|length > 2 %}
+      <div class="story-illustration">
+        <img src="{{ url_for('static', filename=story.Illustrations[2]) }}" 
+             alt="Illustration 3 - {{ story.titre }}">
+      </div>
+      {% endif %}
+
+      <!-- The End -->
+      <div class="story-end">
+        <span>The End</span>
+      </div>
+
+      <!-- Conteneur des boutons -->
+      <div class="story-buttons-container">
+        <a href="/histoires" class="btn-back">
+          <span>←</span> Retour aux histoires
+        </a>
+        <a href="/quiz/{{ story.id }}" class="btn-quiz">
+          <span class="quiz-icon">✏️</span> Passer au Quiz
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-sections">
+        <!-- Navigation rapide -->
+        <div class="footer-column">
+          <h3>Navigation rapide</h3>
+          <ul>
+            <li><a href="/histoires">Histoires</a></li>
+          </ul>
+        </div>
+
+        <!-- Menu principal -->
+        <div class="footer-column">
+          <h3>Menus</h3>
+          <ul>
+            <li><a href="/histoires">Histoires</a></li>
+            <li><a href="/jeux">Jeux</a></li>
+            <li><a href="/ton-aventure">Ton Aventure</a></li>
+          </ul>
+        </div>
+
+        <!-- Support -->
+        <div class="footer-column">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="/contact">Contact</a></li>
+            <li><a href="/mentions">Mentions légales</a></li>
+            <li><a href="/cgu">Conditions d'utilisation</a></li>
+          </ul>
+        </div>
+
+        <!-- Réseaux sociaux -->
+        <div class="footer-column">
+          <h3>Suivez-nous</h3>
+          <ul>
+            <li><a href="#instagram">Instagram</a></li>
+            <li><a href="#tiktok">TikTok</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2025 Wordee. Tous droits réservés.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const colorThief = new ColorThief();
+        const coverImage = document.querySelector('.story-cover img');
+
+        if (coverImage) {
+            if (coverImage.complete) {
+                setBackgroundColor();
+            } else {
+                coverImage.addEventListener('load', setBackgroundColor);
+            }
+        }
+
+        function setBackgroundColor() {
+            try {
+                const color = colorThief.getColor(coverImage);
+                const backgroundColor = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.1)`;
+                document.body.style.background = backgroundColor;
+                
+                // Ajout d'un style pour le conteneur principal
+                const container = document.querySelector('.lecture-container');
+                if (container) {
+                    container.style.background = 'rgba(255, 255, 255, 0.9)';
+                    container.style.backdropFilter = 'blur(10px)';
+                }
+            } catch (e) {
+                console.error('Erreur lors de l\'extraction de la couleur:', e);
+            }
+        }
+    });
+  </script>
+</body>
+</html>
