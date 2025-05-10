@@ -15,6 +15,7 @@ from flask import url_for
 import random
 import secrets
 from werkzeug.utils import secure_filename
+import re
 
 
 
@@ -713,25 +714,49 @@ def histoires():
 def lire_histoire(id):
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
+
+    # 1) Récupérer la story
     cursor.execute("""
-        SELECT id, titre, description, cover_image, Content, 
-               Illustrations, Difficulté, Audio, Animation 
-        FROM histoires 
+        SELECT id, titre, description, cover_image, Content,
+               Illustrations, Difficulté, Audio, Animation
+        FROM histoires
         WHERE id = %s
     """, (id,))
     story = cursor.fetchone()
+
+    if not story:
+        cursor.close()
+        conn.close()
+        abort(404)
+
+    # 2) Récupérer les traductions pour cette story
+    cursor.execute("""
+        SELECT english_term, french_translation
+        FROM story_translations
+        WHERE story_id = %s
+    """, (id,))
+    rows = cursor.fetchall()
+    story['translations'] = {
+        row['english_term'].lower(): row['french_translation']
+        for row in rows
+    }
+
     cursor.close()
     conn.close()
 
-    if not story:
-        abort(404)
-        
-    # Parse les illustrations stockées en format string dans la DB
-    if story['Illustrations']:
-        import json
-        story['Illustrations'] = json.loads(story['Illustrations'])
+    # 3) Parser la colonne Illustrations si besoin
+    if story.get('Illustrations'):
+        try:
+            import json
+            story['Illustrations'] = json.loads(story['Illustrations'])
+        except (ValueError, TypeError):
+            story['Illustrations'] = []
 
+    # 4) Renvoyer le template
     return render_template('Interface/lecture.html', story=story)
+
+
+
 
 @app.route('/upload_avatar', methods=['POST'])
 @login_required
@@ -762,13 +787,25 @@ def upload_avatar():
         'url': url_for('static', filename=f'img/avatars/{filename}')
     })
 
+import re
+from markupsafe import Markup
 
-
-
-
-
-
-
+@app.template_filter('highlight_terms')
+def highlight_terms(content, translations):
+    # trie les termes (mots + expressions) par longueur décroissante
+    terms = sorted(translations.keys(), key=len, reverse=True)
+    # regex qui matche bordure de mot pour mots ET expressions
+    pattern = r'(?<!\w)(' + '|'.join(map(re.escape, terms)) + r')(?!\w)'
+    def repl(m):
+        orig = m.group(0)
+        # on regarde en insensitive : fallback sur la forme exacte
+        tr = translations.get(orig.lower(), translations.get(orig, ''))
+        return (
+            f'<span class="wordee-term" '
+            f'data-translation="{tr}" title="{tr}">{orig}</span>'
+        )
+    # re.sub avec IGNORECASE et on marque le résultat safe HTML
+    return Markup(re.sub(pattern, repl, content, flags=re.IGNORECASE))
 
 
 

@@ -58,85 +58,70 @@
 
     <!-- Contenu alternant texte et illustrations -->
     <article class="story-content">
-      <!-- Première partie du texte -->
-      <div class="story-text">
-        {{ story["Content"]|truncate(length=500)|safe }}
+      <!-- Début du texte -->
+      <div class="story-text" id="text-part-1">
+        {{ story.Content[:500]|highlight_terms(story.translations) |safe }}
       </div>
 
       <!-- Illustration 1 -->
-      {% if story.Illustrations %}
+      {% if story.Illustrations and story.Illustrations|length > 0 %}
       <div class="story-illustration">
-        <img src="{{ url_for('static', filename=story.Illustrations[0]) }}" 
-             alt="Illustration 1 - {{ story.titre }}">
+        <img src="{{ url_for('static', filename=story.Illustrations[0]) }}" alt="Illustration 1">
       </div>
       {% endif %}
 
-      <!-- Deuxième partie du texte -->
-      <div class="story-text">
-        {{ story["Content"][500:1000]|safe }}
+      <!-- Suite du texte -->
+      <div class="story-text" id="text-part-2">
+        {{ story.Content[500:1002]|highlight_terms(story.translations) |safe }}
       </div>
 
       <!-- Illustration 2 -->
       {% if story.Illustrations and story.Illustrations|length > 1 %}
       <div class="story-illustration">
-        <img src="{{ url_for('static', filename=story.Illustrations[1]) }}" 
-             alt="Illustration 2 - {{ story.titre }}">
+        <img src="{{ url_for('static', filename=story.Illustrations[1]) }}" alt="Illustration 2">
       </div>
       {% endif %}
 
-      <!-- Dernière partie du texte -->
-      <div class="story-text">
-        {{ story["Content"][1000:]|safe }}
+      <!-- Fin du texte -->
+      <div class="story-text" id="text-part-3">
+        {{ story.Content[1002:]|highlight_terms(story.translations) |safe }}
       </div>
 
       <!-- Illustration 3 -->
       {% if story.Illustrations and story.Illustrations|length > 2 %}
       <div class="story-illustration">
-        <img src="{{ url_for('static', filename=story.Illustrations[2]) }}" 
-             alt="Illustration 3 - {{ story.titre }}">
+        <img src="{{ url_for('static', filename=story.Illustrations[2]) }}" alt="Illustration 3">
       </div>
       {% endif %}
-
-      <!-- The End -->
-      <div class="story-end">
-        <span>The End</span>
-      </div>
-
-      <!-- Conteneur des boutons -->
-      <div class="story-buttons-container">
-        <a href="/histoires" class="btn-back">
-          <span>←</span> Retour aux histoires
-        </a>
-        <a href="/quiz/{{ story.id }}" class="btn-quiz">
-          <span class="quiz-icon">✏️</span> Passer au Quiz
-        </a>
-      </div>
     </article>
+
+    <!-- Fin et boutons -->
+    <div class="story-end">
+      <span>The End</span>
+    </div>
+
+    <div class="story-buttons-container">
+      <a href="/histoires" class="btn-back">
+        <span>←</span> Retour aux histoires
+      </a>
+      <a href="/quiz/{{ story.id }}" class="btn-quiz">
+        <span class="quiz-icon">✏️</span> Passer au Quiz
+      </a>
+    </div>
   </main>
 
   <!-- Footer -->
   <footer class="footer">
     <div class="container">
       <div class="footer-sections">
-        <!-- Navigation rapide -->
         <div class="footer-column">
           <h3>Navigation rapide</h3>
           <ul>
             <li><a href="/histoires">Histoires</a></li>
-          </ul>
-        </div>
-
-        <!-- Menu principal -->
-        <div class="footer-column">
-          <h3>Menus</h3>
-          <ul>
-            <li><a href="/histoires">Histoires</a></li>
             <li><a href="/jeux">Jeux</a></li>
-            <li><a href="/ton-aventure">Ton Aventure</a></li>
+            <li><a href="/collections">Collections</a></li>
           </ul>
         </div>
-
-        <!-- Support -->
         <div class="footer-column">
           <h3>Support</h3>
           <ul>
@@ -145,8 +130,6 @@
             <li><a href="/cgu">Conditions d'utilisation</a></li>
           </ul>
         </div>
-
-        <!-- Réseaux sociaux -->
         <div class="footer-column">
           <h3>Suivez-nous</h3>
           <ul>
@@ -155,7 +138,6 @@
           </ul>
         </div>
       </div>
-
       <div class="footer-bottom">
         <p>&copy; 2025 Wordee. Tous droits réservés.</p>
       </div>
@@ -163,35 +145,28 @@
   </footer>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const colorThief = new ColorThief();
-        const coverImage = document.querySelector('.story-cover img');
+  document.addEventListener('DOMContentLoaded', function() {
+    // Gestion du background avec ColorThief
+    const colorThief = new ColorThief();
+    const coverImage = document.querySelector('.story-cover img');
+    
+    if (coverImage) {
+      if (coverImage.complete) {
+        setBackground();
+      } else {
+        coverImage.addEventListener('load', setBackground);
+      }
+    }
 
-        if (coverImage) {
-            if (coverImage.complete) {
-                setBackgroundColor();
-            } else {
-                coverImage.addEventListener('load', setBackgroundColor);
-            }
-        }
-
-        function setBackgroundColor() {
-            try {
-                const color = colorThief.getColor(coverImage);
-                const backgroundColor = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.1)`;
-                document.body.style.background = backgroundColor;
-                
-                // Ajout d'un style pour le conteneur principal
-                const container = document.querySelector('.lecture-container');
-                if (container) {
-                    container.style.background = 'rgba(255, 255, 255, 0.9)';
-                    container.style.backdropFilter = 'blur(10px)';
-                }
-            } catch (e) {
-                console.error('Erreur lors de l\'extraction de la couleur:', e);
-            }
-        }
-    });
+    function setBackground() {
+      try {
+        const color = colorThief.getColor(coverImage);
+        document.body.style.background = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.1)`;
+      } catch (e) {
+        console.error('Erreur background:', e);
+      }
+    }
+  });
   </script>
 </body>
 </html>
