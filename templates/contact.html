@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact - Wordee</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/css/contact.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-left">
+            <a href="/" class="logo-link">
+                <img src="/static/img/logo_background.png" alt="Logo Wordee" class="logo">
+                <span class="brand-name">Wordee</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="contact-main">
+        <div class="contact-container">
+            <h1>Contactez-nous 📬</h1>
+            <p class="subtitle">Une question ? Une suggestion ? N'hésitez pas !</p>
+
+            <form action="/contact" method="POST" class="contact-form">
+                <div class="form-group">
+                    <label for="subject">Sujet</label>
+                    <input type="text" id="subject" name="subject" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nom">Nom</label>
+                        <input type="text" id="nom" name="nom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prenom">Prénom</label>
+                        <input type="text" id="prenom" name="prenom" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telephone">Téléphone (optionnel)</label>
+                        <input type="tel" id="telephone" name="telephone">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="5" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Envoyer</button>
+            </form>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="message-status">
+                        {% for message in messages %}
+                            {{ message }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Wordee • Fait pour apprendre avec le sourire 🧠🌈</p>
+    </footer>
+</body>
+</html> 

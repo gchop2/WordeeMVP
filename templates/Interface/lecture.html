@@ -56,11 +56,16 @@
     <!-- Titre -->
     <h1 class="lecture-title">{{ story.titre }}</h1>
 
+     <!-- BOUTON de lecture vocale -->
+    <button id="read-aloud" type="button" class="read-aloud-btn">
+      🔊 Lire à voix haute
+    </button>
+
     <!-- Contenu alternant texte et illustrations -->
     <article class="story-content">
       <!-- Début du texte -->
       <div class="story-text" id="text-part-1">
-        {{ story.Content[:500]|highlight_terms(story.translations) |safe }}
+        {{ story.Content|highlight_terms(story.translations)|safe }}
       </div>
 
       <!-- Illustration 1 -->
@@ -95,11 +100,8 @@
       {% endif %}
     </article>
 
-    <!-- Fin et boutons -->
-    <div class="story-end">
-      <span>The End</span>
-    </div>
-
+    <!-- Suppression du bloc The End -->
+    
     <div class="story-buttons-container">
       <a href="/histoires" class="btn-back">
         <span>←</span> Retour aux histoires
@@ -168,5 +170,144 @@
     }
   });
   </script>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const readAloudBtn = document.getElementById('read-aloud');
+    const textParts = [
+      document.getElementById('text-part-1'),
+      document.getElementById('text-part-2'),
+      document.getElementById('text-part-3')
+    ];
+    let isReading = false;
+    let voices = [];
+
+    // Attendre que les voix soient chargées
+    speechSynthesis.addEventListener('voiceschanged', () => {
+      voices = speechSynthesis.getVoices();
+    });
+
+    function getVoiceForLanguage(isEnglish) {
+      if (isEnglish) {
+        // Chercher une voix anglaise
+        return voices.find(voice => 
+          voice.lang.startsWith('en-') && voice.localService) || 
+          voices.find(voice => voice.lang.startsWith('en-'));
+      } else {
+        // Chercher une voix française
+        return voices.find(voice => 
+          voice.lang.startsWith('fr-') && voice.localService) || 
+          voices.find(voice => voice.lang.startswith('fr-'));
+      }
+    }
+
+    function detectLanguage(text, translations) {
+      // Si le mot est dans nos traductions, on le considère comme anglais
+      const translatedWords = Object.keys(translations || {}).map(word => word.toLowerCase());
+      const words = text.toLowerCase().match(/\b\w+\b/g) || [];
+      
+      let englishCount = 0;
+      let frenchCount = 0;
+
+      // Mots communs pour la détection de base
+      const englishPattern = /\b(the|is|are|was|were|has|have|had|been|will|would|could|should|may|might|must|can|a|an|and|or|but|in|on|at|to|for|with|by)\b/gi;
+      const frenchPattern = /\b(le|la|les|un|une|des|est|sont|était|étaient|a|ont|avait|avaient|été|sera|serait|pourrait|devrait|peut|peuvent|et|ou|mais|dans|sur|à|pour|avec|par)\b/gi;
+      
+      // Compter les mots de nos traductions
+      words.forEach(word => {
+        if (translatedWords.includes(word)) {
+          englishCount++;
+        }
+      });
+
+      // Ajouter le compte des mots communs
+      englishCount += (text.match(englishPattern) || []).length;
+      frenchCount += (text.match(frenchPattern) || []).length;
+      
+      return englishCount > frenchCount;
+    }
+
+    readAloudBtn.addEventListener('click', function() {
+      if (!isReading) {
+        startReading();
+      } else {
+        stopReading();
+      }
+    });
+
+    function startReading() {
+      if ('speechSynthesis' in window) {
+        isReading = true;
+        readAloudBtn.innerHTML = '⏸️ Pause';
+
+        // Récupérer les traductions depuis l'attribut data
+        const translations = JSON.parse(document.getElementById('text-part-1').getAttribute('data-translations') || '{}');
+
+        // Combine all text parts
+        const fullText = textParts
+          .map(part => part ? part.innerText : '')
+          .join(' ')
+          .trim();
+
+        // Split text into sentences
+        const sentences = fullText.match(/[^.!?]+[.!?]+/g) || [fullText];
+
+        sentences.forEach((sentence, index) => {
+          const isEnglish = detectLanguage(sentence, translations);
+          const utterance = new SpeechSynthesisUtterance(sentence);
+          
+          // Sélectionner la voix appropriée
+          const voice = getVoiceForLanguage(isEnglish);
+          if (voice) {
+            utterance.voice = voice;
+          }
+          
+          // Configurer les paramètres de la voix
+          utterance.lang = isEnglish ? 'en-US' : 'fr-FR';
+          utterance.rate = 1;
+          utterance.pitch = 1;
+          utterance.volume = 1;
+
+          utterance.onend = () => {
+            if (index === sentences.length - 1) {
+              isReading = false;
+              readAloudBtn.innerHTML = '🔊 Lire à voix haute';
+            }
+          };
+
+          setTimeout(() => {
+            speechSynthesis.speak(utterance);
+          }, index * 250);
+        });
+      } else {
+        alert('Désolé, votre navigateur ne supporte pas la synthèse vocale.');
+      }
+    }
+
+    function stopReading() {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        isReading = false;
+        readAloudBtn.innerHTML = '🔊 Lire à voix haute';
+      }
+    }
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+      }
+    });
+  });
+  </script>
+
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.wordee-term').forEach(el => {
+    el.removeAttribute('title');
+  });
+});
+</script>
+
 </body>
 </html>

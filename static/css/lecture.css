@@ -254,7 +254,7 @@ body {
     display: flex;
     justify-content: center;
     gap: 2rem;
-    margin: 2rem 0 4rem 0;
+    margin: 5rem 0 4rem 0; /* Modification de 2rem à 5rem pour la marge supérieure */
     animation: fadeIn 1s ease-in 0.5s forwards;
     opacity: 0;
 }
@@ -351,4 +351,68 @@ body {
   white-space: nowrap;
   font-size: 0.9rem;
   z-index: 10;
+}
+
+/* Style pour le bouton de lecture à voix haute */
+#read-aloud {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  background: #2a9d8f;
+  color: #fff;
+  border: none;
+  padding: 0.5em 1em;
+  border-radius: 0.25em;
+  cursor: pointer;
+  font-size: 1rem;
+}
+#read-aloud:hover {
+  background: #21867a;
+}
+
+.read-aloud-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  background-color: #4a90e2;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 10px 0;
+  transition: background-color 0.3s ease;
+}
+
+.read-aloud-btn:hover {
+  background-color: #357abd;
+}
+
+.read-aloud-btn:active {
+  background-color: #2a5f96;
+}
+
+/* Désactiver l'info-bulle native du navigateur */
+[title] {
+  position: relative;
+}
+
+[title]::before {
+  content: attr(title);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 14px;
+  border-radius: 4px;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+[title]:hover::before {
+  visibility: visible;
+  opacity: 1;
 }

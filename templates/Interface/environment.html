@@ -117,7 +117,6 @@
   <div class="confetti"></div>
   <div class="confetti"></div>
   <div class="confetti"></div>
-  <div class="confetti"></div>
 </div>
 
   </aside>
@@ -129,11 +128,18 @@
     <div class="swiper-wrapper">
         {% for story in hero_stories %}
         <div 
-          class="swiper-slide" 
+          class="swiper-slide {% if story.verrouillage == 'Premium' and current_user.abonnement != 'Premium' %}locked{% endif %}" 
           data-id="{{ story.id }}" 
           style="background-image: url('{{ url_for('static', filename=story.cover_image) }}')"
         >
           <div class="slide-mask"></div>
+          <!-- Ajout de l'overlay Premium si nécessaire -->
+          {% if story.verrouillage == 'Premium' and current_user.abonnement != 'Premium' %}
+            <div class="lock-overlay">
+              <span class="lock-icon">🔒</span>
+              <span class="premium-tag">Premium</span>
+            </div>
+          {% endif %}
           <div class="slide-info">
             <h1 class="slide-title">{{ story.titre }}</h1>
             <div class="slide-tags">
@@ -141,12 +147,21 @@
               {% if story.Audio == 'oui' %}
                 <span>• Narration Audio</span>
               {% endif %}
+              {% if story.verrouillage == 'Premium' %}
+                <span class="premium-badge">⭐</span>
+              {% endif %}
             </div>
             <p class="slide-desc">{{ story.description }}</p>
             <div class="slide-cta">
-              <a class="btn-play">
-                ▶ LIRE L’HISTOIRE
-              </a>
+              {% if story.verrouillage == 'Premium' and current_user.abonnement != 'Premium' %}
+                <a href="{{ url_for('abonnement') }}" class="btn-premium">
+                  Devenir Premium
+                </a>
+              {% else %}
+                <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-play">
+                  ▶ LIRE L'HISTOIRE
+                </a>
+              {% endif %}
               <a href="#" class="btn-bookmark" title="Ajouter aux favoris">🔖</a>
             </div>
           </div>
@@ -167,23 +182,33 @@
     <div class="cards">
       {% for story in nouveautes %}
       <div class="poster-card">
-        <img
-          src="{{ url_for('static', filename=story.cover_image) }}"
-          alt="{{ story.titre }}"
-          class="poster-image"
-        />
+        <div class="poster-wrapper">
+          <img
+            src="{{ url_for('static', filename=story.cover_image) }}"
+            alt="{{ story.titre }}"
+            class="poster-image"
+          />
+        </div>
         <h3 class="poster-title">{{ story.titre }}</h3>
         <div class="poster-meta">
-          {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
+          {{ story.Difficulté }}
+          {% if story.Audio == 'oui' %} • Audio{% endif %}
         </div>
-        <!-- BULLE DE SURVOL -->
+      
+        <!-- Modifier la bulle de survol pour les histoires verrouillées -->
         <div class="poster-tooltip">
-            <h3 class="tooltip-title">{{ story.titre }}</h3>
-            <p class="tooltip-desc">{{ story.description }}</p>
+          <h3 class="tooltip-title">{{ story.titre }}</h3>
+          <p class="tooltip-desc">{{ story.description }}</p>
+          {% if story.verrouillage == 'Premium' and current_user.abonnement != 'Premium' %}
+            <a href="{{ url_for('abonnement') }}" class="btn-premium">
+              Devenir Premium
+            </a>
+          {% else %}
             <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
               Lire
             </a>
-          </div>
+          {% endif %}
+        </div>
       </div>
       {% endfor %}
     </div>
@@ -199,22 +224,32 @@
     <div class="cards">
       {% for story in recommande %}
       <div class="poster-card">
-        <img
-          src="{{ url_for('static', filename=story.cover_image) }}"
-          alt="{{ story.titre }}"
-          class="poster-image"
-        />
+        <div class="poster-wrapper">
+          <img
+            src="{{ url_for('static', filename=story.cover_image) }}"
+            alt="{{ story.titre }}"
+            class="poster-image"
+          />
+        </div>
         <h3 class="poster-title">{{ story.titre }}</h3>
         <div class="poster-meta">
-          {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
+          {{ story.Difficulté }}
+          {% if story.Audio == 'oui' %} • Audio{% endif %}
         </div>
-        <!-- BULLE DE SURVOL -->
+      
+        <!-- Modifier la bulle de survol pour les histoires verrouillées -->
         <div class="poster-tooltip">
           <h3 class="tooltip-title">{{ story.titre }}</h3>
           <p class="tooltip-desc">{{ story.description }}</p>
-          <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
-            Lire
-          </a>
+          {% if story.verrouillage == 'Premium' and current_user.abonnement != 'Premium' %}
+            <a href="{{ url_for('abonnement') }}" class="btn-premium">
+              Devenir Premium
+            </a>
+          {% else %}
+            <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
+              Lire
+            </a>
+          {% endif %}
         </div>
       </div>
       {% endfor %}
@@ -233,23 +268,33 @@
       <div class="cards">
         {% for story in diff_sections[niveau] %}
         <div class="poster-card">
-          <img
-            src="{{ url_for('static', filename=story.cover_image) }}"
-            alt="{{ story.titre }}"
-            class="poster-image"
-          />
+          <div class="poster-wrapper">
+            <img
+              src="{{ url_for('static', filename=story.cover_image) }}"
+              alt="{{ story.titre }}"
+              class="poster-image"
+            />
+          </div>
           <h3 class="poster-title">{{ story.titre }}</h3>
           <div class="poster-meta">
-            {{ story.Difficulté }}{% if story.Audio == 'oui' %} • Audio{% endif %}
+            {{ story.Difficulté }}
+            {% if story.Audio == 'oui' %} • Audio{% endif %}
           </div>
-          <!-- BULLE DE SURVOL -->
-        <div class="poster-tooltip">
-          <h3 class="tooltip-title">{{ story.titre }}</h3>
-          <p class="tooltip-desc">{{ story.description }}</p>
-          <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
-            Lire
-          </a>
-        </div>
+        
+          <!-- Modifier la bulle de survol pour les histoires verrouillées -->
+          <div class="poster-tooltip">
+            <h3 class="tooltip-title">{{ story.titre }}</h3>
+            <p class="tooltip-desc">{{ story.description }}</p>
+            {% if story.verrouillage == 'Premium' and current_user.abonnement != 'Premium' %}
+              <a href="{{ url_for('abonnement') }}" class="btn-premium">
+                Devenir Premium
+              </a>
+            {% else %}
+              <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
+                Lire
+              </a>
+            {% endif %}
+          </div>
         </div>
         {% endfor %}
       </div>
@@ -268,22 +313,31 @@
     <div class="cards">
       {% for story in audio_stories %}
       <div class="poster-card">
-        <img
-          src="{{ url_for('static', filename=story.cover_image) }}"
-          alt="{{ story.titre }}"
-          class="poster-image"
-        />
+        <div class="poster-wrapper">
+          <img
+            src="{{ url_for('static', filename=story.cover_image) }}"
+            alt="{{ story.titre }}"
+            class="poster-image"
+          />
+        </div>
         <h3 class="poster-title">{{ story.titre }}</h3>
         <div class="poster-meta">
           {{ story.Difficulté }} • Audio
         </div>
-        <!-- BULLE DE SURVOL -->
+      
+        <!-- Modifier la bulle de survol pour les histoires verrouillées -->
         <div class="poster-tooltip">
           <h3 class="tooltip-title">{{ story.titre }}</h3>
           <p class="tooltip-desc">{{ story.description }}</p>
-          <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
-            Lire
-          </a>
+          {% if story.verrouillage == 'Premium' and current_user.abonnement != 'Premium' %}
+            <a href="{{ url_for('abonnement') }}" class="btn-premium">
+              Devenir Premium
+            </a>
+          {% else %}
+            <a href="{{ url_for('lire_histoire', id=story.id) }}" class="btn-read">
+              Lire
+            </a>
+          {% endif %}
         </div>
       </div>
       {% endfor %}
@@ -483,13 +537,16 @@
     });
     
     // 2) On bind le clic dès que le script est exécuté
-    document.querySelectorAll('.hero-swiper .btn-play').forEach(btn => {
+    document.querySelectorAll('.hero-swiper .btn-play, .hero-swiper .btn-premium').forEach(btn => {
       btn.addEventListener('click', e => {
         e.preventDefault();
-        // realIndex est toujours l’index "original" de la slide affichée
-        const idx = heroSwiper.realIndex;
-        const storyId = heroIds[idx];
-        window.location.href = `/histoires/${storyId}`;
+        if (btn.classList.contains('btn-premium')) {
+          window.location.href = btn.href; // Redirection vers la page d'abonnement
+        } else {
+          const idx = heroSwiper.realIndex;
+          const storyId = heroIds[idx];
+          window.location.href = `/histoires/${storyId}`;
+        }
       });
     });
   </script>
