@@ -1,4 +1,3 @@
-// App.js
 import './src/i18n'; // initialise i18n dès le démarrage
 import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
@@ -8,7 +7,7 @@ import AuthScreen from './src/screens/AuthScreen';
 import HomeTabs from './src/navigation/AppTabs';
 import SplashScreen from './src/screens/SplashScreen';
 import AvatarDesigner from './src/screens/Avatar';
-
+import BadgesScreen from './src/screens/BadgesScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -17,7 +16,7 @@ export default function App() {
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    // 1) Au démarrage, on vérifie la session persistée
+    // 1) Au démarrage, on récupère la session persistée
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       // on garde le splash pendant 800ms au lancement initial
@@ -55,10 +54,8 @@ export default function App() {
           // Utilisateur connecté
           <>
             <Stack.Screen name="HomeTabs" component={HomeTabs} />
-            <Stack.Screen
-              name="AvatarDesigner"
-              component={AvatarDesigner}
-            />
+            <Stack.Screen name="AvatarDesigner" component={AvatarDesigner} />
+            <Stack.Screen name="Badges" component={BadgesScreen} />
           </>
         ) : (
           // Non connecté

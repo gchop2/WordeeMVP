@@ -168,6 +168,14 @@ export default function ProfilScreen() {
             <Feather name="layers" size={20} color="#333" />
             <Text style={styles.listItemText}>Thèmes</Text>
           </TouchableOpacity>
+          {/* Progression sous-menu */}
+          <TouchableOpacity
+            style={styles.listItem}
+            onPress={() => navigation.navigate('Progression')}
+          >
+            <Feather name="trending-up" size={20} color="#333" />
+            <Text style={styles.listItemText}>Progression</Text>
+          </TouchableOpacity>
           <TouchableOpacity
             style={styles.listItem}
             onPress={() => navigation.navigate('AvatarDesigner')}
