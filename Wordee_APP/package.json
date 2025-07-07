@@ -24,6 +24,7 @@
     "expo": "^53.0.12",
     "expo-auth-session": "~6.2.0",
     "expo-blur": "~14.1.5",
+    "expo-dev-client": "~5.2.2",
     "expo-linear-gradient": "^14.1.5",
     "expo-local-authentication": "^16.0.4",
     "expo-localization": "~16.1.5",
@@ -35,12 +36,13 @@
     "react-i18next": "^15.5.3",
     "react-native": "0.79.4",
     "react-native-confetti-cannon": "^1.5.2",
+    "react-native-gesture-handler": "^2.27.1",
     "react-native-localize": "^3.4.2",
     "react-native-safe-area-context": "^5.4.0",
     "react-native-screens": "~4.11.1",
     "react-native-svg": "^15.12.0",
     "rive-react-native": "^9.3.4",
-    "expo-dev-client": "~5.2.2"
+    "expo-haptics": "~14.1.4"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
