@@ -42,7 +42,9 @@
     "react-native-screens": "~4.11.1",
     "react-native-svg": "^15.12.0",
     "rive-react-native": "^9.3.4",
-    "expo-haptics": "~14.1.4"
+    "expo-haptics": "~14.1.4",
+    "expo-image-picker": "~16.1.4",
+    "expo-file-system": "~18.1.11"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
